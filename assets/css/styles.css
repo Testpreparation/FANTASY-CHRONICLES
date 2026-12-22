@@ -383,3 +383,28 @@
 @keyframes attack-luna{0%,100%{transform:translate(0,0) scale(1)}30%{transform:translate(0,-13px) scale(1.06)}58%{transform:translate(17px,-7px) scale(1.1)}82%{transform:translate(0,0) scale(1)}}
 @keyframes attack-aria{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-3px,-9px) rotate(-4deg)}56%{transform:translate(12px,-14px) rotate(5deg) scale(1.07)}82%{transform:translate(0,0) rotate(0)}}
 @media(prefers-reduced-motion:reduce){.battle-figure.is-attacking.figure-kael,.battle-figure.is-attacking.figure-sylph,.battle-figure.is-attacking.figure-mira,.battle-figure.is-attacking.figure-noct,.battle-figure.is-attacking.figure-rion,.battle-figure.is-attacking.figure-luna,.battle-figure.is-attacking.figure-aria{animation:none!important}}
+
+
+/* Refined quest result presentation */
+.battle-result{text-align:center;padding:5px 2px 3px}
+.battle-result .result-emblem{width:62px;height:62px;margin:0 auto 12px;border:1px solid #dfc58f;border-radius:50%;display:grid;place-items:center;font-size:31px;color:#bd9658;background:radial-gradient(circle,#fffdf2,#f5e6c9);box-shadow:0 0 0 6px #f5ead8,0 6px 18px #a78a5b24}
+.battle-result-victory .result-emblem{color:#b88a42;animation:result-emblem-glow 1.8s ease-in-out infinite}
+.battle-result-defeat .result-emblem{color:#9b8790;border-color:#d7c8c8;background:linear-gradient(145deg,#fff,#eee5e5);box-shadow:0 0 0 6px #f2eaea}
+.battle-result .eyebrow{margin:4px 0 8px}
+.battle-result h2{margin:0 0 8px;font-size:clamp(20px,4vw,25px)}
+.battle-result>p{margin:0 auto;max-width:290px}
+.result-rewards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 12px}
+.result-rewards>div{display:grid;grid-template-columns:26px 1fr;grid-template-rows:auto auto;align-items:center;text-align:left;padding:12px 10px;border:1px solid #eadcc5;border-radius:8px;background:linear-gradient(145deg,#fffdf7,#f8f0e2)}
+.result-rewards span{grid-row:1/3;color:#bd9658;font-size:21px;text-align:center}
+.result-rewards b{font:700 20px "Shippori Mincho";color:#82623a;line-height:1.1}
+.result-rewards small{font-size:9px;color:#998878;letter-spacing:.08em}
+.result-note{font-size:10px!important;color:#a08b75!important;margin-top:10px!important}
+.result-no-reward{grid-template-columns:1fr}
+.result-no-reward>div{grid-template-columns:34px 1fr;max-width:230px;margin:auto;width:100%;background:#f7f0ed;border-color:#e6d8d4}
+.result-no-reward span{color:#b58d98}
+.result-no-reward b{font:700 15px "Noto Sans JP";color:#806b70}
+.battle-figure.is-defeated-result{animation:defeat-fall .58s var(--defeat-delay,0ms) ease-in both;filter:grayscale(.9) drop-shadow(0 2px 3px #665b5b35)}
+@keyframes result-emblem-glow{0%,100%{box-shadow:0 0 0 6px #f5ead8,0 6px 18px #a78a5b24}50%{box-shadow:0 0 0 8px #f5ead8,0 0 25px #f1d28a88}}
+@keyframes defeat-fall{0%{transform:translateY(0) rotate(0);opacity:1}45%{transform:translateY(7px) rotate(-4deg);opacity:.8}100%{transform:translateY(12px) rotate(-9deg);opacity:.52}}
+@media(max-width:600px){.battle-result .result-emblem{width:54px;height:54px}.result-rewards{gap:7px;margin:17px 0 10px}.result-rewards>div{padding:10px 7px}}
+@media(prefers-reduced-motion:reduce){.battle-result-victory .result-emblem,.battle-figure.is-defeated-result{animation:none!important}}
