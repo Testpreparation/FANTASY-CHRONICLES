@@ -262,7 +262,7 @@ function battleBanner(text,type="skill"){
   setTimeout(()=>banner.remove(),950);
 }
 function attack(){
-  if(!battle||battle.finished||battle.transitioning||battleTickBusy)return;
+  if(!battle||battle.finished||battle.transitioning||battleTickBusy||battle.skillResolving)return;
   battleTickBusy=true;const now=Date.now();
   try{
     let changed=false;
@@ -350,13 +350,18 @@ function attack(){
   }finally{battleTickBusy=false;}
 }
 function useSkill(id){
-  if(!battle||battle.finished)return;
+  if(!battle||battle.finished||battle.skillResolving)return;
   const p=battle.party.find(x=>x.id===id);
   if(!p||p.gauge<100||p.hp<=0)return;
   const c=character(id);
   const skillLevel=state.skillLevels[id]||1;
   p.gauge=0;
+  battle.skillResolving=true;
+  battleTickBusy=true;
   battleSkillCutin(c);
+  battleBanner("UNION BURST · "+c.name.toUpperCase(),"skill");
+  setTimeout(()=>{
+    if(!battle||battle.finished){battleTickBusy=false;return;}
   const healed=[];
   const cleansed=[];
   const elementalNotes=[];
@@ -428,6 +433,9 @@ function useSkill(id){
     const enemy=$('[data-enemy-instance="'+skillTarget.instance+'"] .enemy-visual');
     if(enemy){battlePulse(enemy,"is-hit");battleFloat(enemy,"-"+skillDamage,"critical");if(getElementMultiplier(c.element,skillTarget.element)>1)battleFloat(enemy,"WEAKNESS!","critical");}
   }
+    battle.skillResolving=false;
+    battleTickBusy=false;
+  },640);
 }
 function startAuto(){stopAuto();if(auto)autoTimer=setInterval(attack,120);}
 function stopAuto(){if(autoTimer)clearInterval(autoTimer);autoTimer=null;battleTickBusy=false;}

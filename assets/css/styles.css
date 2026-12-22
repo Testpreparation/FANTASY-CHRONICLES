@@ -523,3 +523,17 @@
 .skill-upgrade-cost{margin-top:14px}
 .skill-upgrade-cost button{width:100%;margin-top:5px}
 .skill-upgrade-cost button:disabled{opacity:.5;cursor:not-allowed}
+
+
+/* Ultimate skill cinematic: a short, readable pause before the effect resolves. */
+.battle-field:has(.battle-skill-cutin) .enemy,
+.battle-field:has(.battle-skill-cutin) .battle-figure{animation-play-state:paused}
+.battle-skill-cutin{z-index:30;pointer-events:none;isolation:isolate}
+.battle-skill-cutin:before{content:"";position:absolute;inset:-20%;z-index:-1;background:radial-gradient(ellipse at 30% 50%,#fff8d9a8,transparent 58%);animation:ultimate-flash .64s ease-out both}
+.battle-skill-cutin .cutin-art{filter:drop-shadow(0 0 20px var(--cutin-glow,#fff0b0));animation:ultimate-character 1.12s cubic-bezier(.2,.8,.2,1) both}
+.battle-skill-cutin .cutin-copy{animation:ultimate-copy 1.12s ease-out both}
+.battle-action-banner.skill{z-index:32}
+@keyframes ultimate-flash{0%{opacity:0;transform:scale(.65)}28%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
+@keyframes ultimate-character{0%{opacity:0;transform:translateX(-26px) scale(.92)}22%{opacity:1;transform:translateX(0) scale(1.04)}72%{opacity:1;transform:translateX(0) scale(1)}100%{opacity:0;transform:translateX(14px) scale(1.02)}}
+@keyframes ultimate-copy{0%,18%{opacity:0;transform:translateX(18px)}38%,78%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(10px)}}
+@media(prefers-reduced-motion:reduce){.battle-skill-cutin:before,.battle-skill-cutin .cutin-art,.battle-skill-cutin .cutin-copy{animation:none!important}}
