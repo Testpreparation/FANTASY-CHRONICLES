@@ -5,7 +5,8 @@ const designs={
   mira:{hair:"#547fa9",light:"#a9d4e9",eye:"#5796b5",cloth:"#e6f0f7",accent:"#d6c1e9",style:"bob",gender:"f",ornament:"drop",role:"mage"},
   noct:{hair:"#51466e",light:"#a89abf",eye:"#9a83c8",cloth:"#e9e5f0",accent:"#c6a8df",style:"fringe",gender:"m",ornament:"moon",role:"shield"},
   aria:{hair:"#b9798e",light:"#f0c1c8",eye:"#8baf83",cloth:"#f8e9e7",accent:"#d9b86f",style:"twin",gender:"f",ornament:"flower",role:"healer"},
-  rion:{hair:"#527c9c",light:"#a7d1e6",eye:"#5d9fba",cloth:"#e8f0f4",accent:"#d8bd83",style:"spiky",gender:"m",ornament:"feather",role:"spear"}
+  rion:{hair:"#527c9c",light:"#a7d1e6",eye:"#5d9fba",cloth:"#e8f0f4",accent:"#d8bd83",style:"spiky",gender:"m",ornament:"feather",role:"spear"},
+  seraphina:{hair:"#7869a9",light:"#e5d8ff",eye:"#5d83d8",cloth:"#f7edf9",accent:"#edc96f",style:"twin",gender:"f",ornament:"star",role:"spear"}
 };
 const ornaments={
  star:`<path d="M128 42l5-12 5 12 12 5-12 5-5 12-5-12-12-5z" fill="${"ACCENT"}" stroke="#fff" stroke-width="2"/>`,

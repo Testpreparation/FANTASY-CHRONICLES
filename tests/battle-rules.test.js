@@ -206,7 +206,7 @@ test("old version-one saves receive compatible six-star, rank and pity defaults"
 
 import {GACHA_FEATURED_ID,GACHA_FEATURED_RATE,chooseCharacter} from "../assets/js/progression.js";
 test("pickup summon rate and 200-point exchange target are explicit",()=>{
-  assert.equal(GACHA_FEATURED_ID,"luna");assert.equal(GACHA_FEATURED_RATE,.007);
+  assert.equal(GACHA_FEATURED_ID,"seraphina");assert.equal(GACHA_FEATURED_RATE,.007);
   const pool=[{id:"luna"},{id:"kael"}];
   assert.equal(chooseCharacter(pool,()=>0.22).id,"luna");
   assert.equal(chooseCharacter(pool,()=>0.24).id,"kael");
@@ -228,4 +228,11 @@ test("ten summon guarantees the tenth result is at least two stars",()=>{
 test("summon batch rejects unsupported counts and missing pools",()=>{
   assert.throws(()=>rollSummonBatch(CHARACTERS,5),RangeError);
   assert.throws(()=>rollSummonBatch([],1),/召喚対象/);
+});
+
+test("Seraphina is the featured three-star lightning attacker and six-star growth is the cap",()=>{
+  const c=CHARACTERS.find(character=>character.id==="seraphina");
+  assert.ok(c);assert.equal(c.rarity,3);assert.equal(c.element,"雷");assert.equal(c.role,"アタッカー");
+  assert.equal(MAX_CHARACTER_STARS,6);assert.equal(GACHA_FEATURED_ID,"seraphina");
+  assert.ok(c.skill&&c.skillText);
 });

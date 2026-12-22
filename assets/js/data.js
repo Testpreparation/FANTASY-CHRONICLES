@@ -5,7 +5,8 @@ export const CHARACTERS = [
   {id:"mira",name:"ミラ",title:"水鏡の魔導士",image:"./assets/images/characters/mira-portrait.webp",role:"サポーター",rarity:2,element:"水",icon:"❋",tone:"blue",hp:920,atk:145,def:80,skill:"アクアベール",skillText:"味方全体の防御力を上げ、毒を解除しTPを回復する。"},
   {id:"noct",name:"ノクト",title:"宵闇の守護者",image:"./assets/images/characters/noct-portrait.webp",role:"タンク",rarity:2,element:"闇",icon:"♜",tone:"violet",hp:1580,atk:105,def:180,skill:"ナイトウォール",skillText:"自身を回復し、味方全体を守る。闇の力で敵の生命力を吸収する。"},
   {id:"aria",name:"アリア",title:"雷鳴の精霊術師",image:"./assets/images/characters/aria-portrait.webp",role:"ヒーラー",rarity:1,element:"雷",icon:"⚡",tone:"gold",hp:850,atk:100,def:75,skill:"フェアリーヒール",skillText:"味方全体のHPを回復し、雷撃で敵の行動を一度止める。"},
-  {id:"rion",name:"リオン",title:"大地の槍騎士",image:"./assets/images/characters/rion-portrait.webp",role:"アタッカー",rarity:1,element:"土",icon:"◆",tone:"green",hp:1000,atk:140,def:100,skill:"アースランス",skillText:"敵単体に土属性ダメージを与え、強固な防御陣を展開する。"}
+  {id:"rion",name:"リオン",title:"大地の槍騎士",image:"./assets/images/characters/rion-portrait.webp",role:"アタッカー",rarity:1,element:"土",icon:"◆",tone:"green",hp:1000,atk:140,def:100,skill:"アースランス",skillText:"敵単体に土属性ダメージを与え、強固な防御陣を展開する。"},
+  {id:"seraphina",name:"セラフィナ",title:"天雷の舞姫",image:"./assets/images/characters/seraphina-portrait.webp",role:"アタッカー",rarity:3,element:"雷",icon:"⚡",tone:"gold",hp:1020,atk:228,def:86,skill:"天穿つ雷華",skillText:"雷の槍舞で敵全体を貫き、味方全体の行動速度を高める。"}
 ];
 export const ENEMIES = [
   {id:"slime",name:"草原のスライム",icon:"🟢",element:"水",hp:1800,atk:55},
