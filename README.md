@@ -42,6 +42,9 @@ FANTASY-CHRONICLES/
 - BGM・効果音：`assets/audio/`
 - ストーリー・クエスト：`data/`
 
+## 開発計画
+詳細な開発フェーズ、ビジュアル基準、各機能の完了条件は [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md) を参照してください。
+
 ## 開発方針
 - HTML / CSS / JavaScript のブラウザゲーム
 - GitHub Pages で無料公開
