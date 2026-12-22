@@ -340,3 +340,8 @@
 @keyframes ally-victory-spirit{0%,100%{transform:translateY(0) scale(1)}25%{transform:translateY(-19px) scale(1.05)}48%{transform:translateY(-27px) scale(1.1)}72%{transform:translateY(-8px) scale(1.02)}}
 @media(max-width:600px){.enemy-strike.enemy-wolf{width:26px}.enemy-strike.enemy-guardian{width:25px;height:25px}.boss-ground-shock{width:18px;height:18px}}
 @media(prefers-reduced-motion:reduce){.boss-ground-shock{animation:none!important;display:none}}
+
+/* Clear visual language for each enemy attack pattern */
+.battle-action-banner.enemy-attack{top:30%;background:linear-gradient(90deg,#477b55ed,#8ebd75ed,#477b55ed);color:#fffdf0;letter-spacing:.12em;font-size:clamp(11px,1.8vw,17px);text-shadow:0 1px 4px #365b3b;box-shadow:0 0 16px #b6e6a477}
+.battle-action-banner.enemy-attack:before{content:"⚔";margin-right:.55em;color:#fff3c6}
+@media(prefers-reduced-motion:reduce){.battle-action-banner.enemy-attack{animation:none!important;opacity:1}}
