@@ -7,6 +7,7 @@ import { ELEMENT_MATERIALS, getLevelUpCost, spendLevelUpResources, grantQuestRew
 let state=loadGame();
 let battle=null;
 let auto=true;
+let battleSpeed=1;
 let autoTimer=null;
 let battleTickBusy=false;
 let featuredIndex=0;
@@ -110,6 +111,8 @@ function showCharacter(id){
   });
 }
 function createBattle(){
+  battleSpeed=1;
+  $("#speed-toggle").textContent="倍速：1.0x";
   battle={
     wave:0,enemies:[],turn:0,finished:false,partyDefenseTurns:0,partyDefenseRate:1,nextActionAt:{},nextEnemyAt:Date.now()+2400,transitioning:false,
     party:state.party.map(id=>{
@@ -119,8 +122,8 @@ function createBattle(){
       return {id,hp:max,max,gauge:0,poison:null};
     })
   };
-  $("#battle-action").disabled=false;
-  $("#battle-action").textContent="行動を進める";
+  $("#speed-toggle").disabled=false;
+  $("#speed-toggle").textContent="倍速：1.0x";
   $("#auto-toggle").disabled=false;
   $("#retreat-button").textContent="撤退";
   nextWave();navigate("battle");startAuto();
@@ -137,7 +140,7 @@ function nextWave(){
     const base=ENEMIES.find(e=>e.id===slot.id),hp=Math.round(base.hp*slot.scale);
     return Object.assign({},base,{hp,max:hp,instance:String(battle.wave)+"-"+index,entering:true,burn:null,stunTurns:0});
   });
-  battle.transitioning=false; battle.nextEnemyAt=Date.now()+2500;
+  battle.transitioning=false; battle.nextEnemyAt=Date.now()+2500/battleSpeed;
   battle.party.forEach((p,index)=>battle.nextActionAt[p.id]=Date.now()+700+index*260);
   $("#wave-label").textContent="WAVE "+(battle.wave+1)+" / 3";
   $("#battle-message").textContent=battle.wave===2?"遺跡の守護者が目を覚ました！":"魔物が現れた！";
@@ -255,7 +258,7 @@ function attack(){
     let changed=false;
     for(const p of battle.party.filter(unit=>unit.hp>0)){
       if(now<(battle.nextActionAt[p.id]||0))continue;
-      battle.nextActionAt[p.id]=now+1650;
+      battle.nextActionAt[p.id]=now+1650/battleSpeed;
       const target=battle.enemies.find(e=>e.hp>0);if(!target)break;
       const c=character(p.id),level=state.levels[p.id]||1;
       const damage=calculateElementalDamage(c.atk+(level-1)*8,c.element,target.element);
@@ -304,7 +307,7 @@ function attack(){
         battle.turn++;
         battle.party.forEach(p=>{const tick=tickPoison(p);p.hp=tick.hp;p.poison=tick.poison;if(tick.damage){const unit=$('[data-skill="'+p.id+'"]');if(unit)battleFloat(unit,"-"+tick.damage,"received");}});
       }
-      battle.nextEnemyAt=now+(active.id==="guardian"?3100:2600);
+      battle.nextEnemyAt=now+(active.id==="guardian"?3100:2600)/battleSpeed;
       renderBattle();if(battle.party.every(p=>p.hp<=0)){loseBattle();return;}
     }
   }finally{battleTickBusy=false;}
@@ -397,7 +400,7 @@ function finishBattle(message,result=""){
   $("#battle-message").textContent=message;
   $("#enemy-line").innerHTML="";
   $("#battle-party").innerHTML="";
-  $("#battle-action").disabled=true;
+  $("#speed-toggle").disabled=true;
   $("#auto-toggle").disabled=true;
   $("#retreat-button").textContent="冒険へ戻る";
 }
@@ -426,12 +429,12 @@ function loseBattle(){
   setTimeout(()=>battleResultDialog("defeat"),350);
 }
 $("#start-battle").addEventListener("click",()=>{if(state.party.length!==5){showDialog("<h2>編成を確認してください</h2><p>バトルには5人の仲間が必要です。</p>");return;}createBattle();});
-$("#battle-action").addEventListener("click",attack);
+$("#speed-toggle").addEventListener("click",()=>{battleSpeed=battleSpeed===1?2:1;$("#speed-toggle").textContent=`倍速：${battleSpeed.toFixed(1)}x`;});
 $("#auto-toggle").addEventListener("click",()=>{auto=!auto;$("#auto-toggle").textContent=`AUTO：${auto?"ON":"OFF"}`;if(auto)startAuto();else stopAuto();});
 $("#retreat-button").addEventListener("click",()=>{
   stopAuto();
   battle=null;
-  $("#battle-action").disabled=false;
+  $("#speed-toggle").disabled=false;
   $("#auto-toggle").disabled=false;
   $("#retreat-button").textContent="撤退";
   navigate("adventure");
