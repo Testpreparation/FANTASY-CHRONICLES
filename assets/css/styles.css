@@ -408,3 +408,11 @@
 @keyframes defeat-fall{0%{transform:translateY(0) rotate(0);opacity:1}45%{transform:translateY(7px) rotate(-4deg);opacity:.8}100%{transform:translateY(12px) rotate(-9deg);opacity:.52}}
 @media(max-width:600px){.battle-result .result-emblem{width:54px;height:54px}.result-rewards{gap:7px;margin:17px 0 10px}.result-rewards>div{padding:10px 7px}}
 @media(prefers-reduced-motion:reduce){.battle-result-victory .result-emblem,.battle-figure.is-defeated-result{animation:none!important}}
+
+
+/* Slime poison status: persistent, readable combat condition */
+.status-label{display:block;min-height:10px;margin-top:3px;font-size:7px;font-weight:900;letter-spacing:.08em}
+.status-label.poison{color:#6b963e;text-shadow:0 1px 0 #fff;font-size:8px}
+.battle-unit:has(.status-label.poison){border-color:#a6c77a;box-shadow:0 0 0 1px #a6c77a55,0 5px 16px #76614b0c}
+@media(max-width:600px){.status-label.poison{font-size:6px;letter-spacing:0}}
+@media(prefers-reduced-motion:reduce){.status-label{animation:none!important}}
