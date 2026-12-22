@@ -234,7 +234,11 @@ function attack(){
   }else if(totalDamage>0){
     battleBanner("ENEMY DOWN","skill");
   }
-  if(incoming.some(hit=>hit.bossSkill))battleBanner("GUARDIAN · EARTHQUAKE","boss");
+  if(incoming.length){
+    const enemyId=incoming[0].enemyId;
+    const label=incoming[0].bossSkill?"GUARDIAN · EARTHQUAKE":enemyId==="slime"?"SLIME · ACID SPLASH":enemyId==="wolf"?"WOLF · CLAW RUSH":"GUARDIAN · STONE STRIKE";
+    battleBanner(label,incoming[0].bossSkill?"boss":"enemy-attack");
+  }
   incoming.forEach(hit=>{
     enemyAttackMotion(hit.id,hit.enemyId,hit.bossSkill);
     const unit=$(`[data-skill="${hit.id}"]`);
