@@ -121,7 +121,7 @@ function battleProjectile(id,kind="attack"){
   const sx=a.left+a.width*.68-f.left,sy=a.top+a.height*.48-f.top;
   const tx=b?b.left+b.width*.5-f.left:f.width*.72,ty=b?b.top+b.height*.48-f.top:f.height*.48;
   const effect=document.createElement("span");
-  effect.className=`battle-projectile element-${c.element} role-${c.role==="アタッカー"?"attacker":c.role==="ヒーラー"?"healer":c.role==="タンク"?"tank":"support"} ${kind==="skill"?"is-special":""}`;
+  effect.className=`battle-projectile weapon-${c.id} element-${c.element} role-${c.role==="アタッカー"?"attacker":c.role==="ヒーラー"?"healer":c.role==="タンク"?"tank":"support"} ${kind==="skill"?"is-special":""}`;
   effect.style.setProperty("--sx",`${sx}px`);effect.style.setProperty("--sy",`${sy}px`);
   effect.style.setProperty("--dx",`${tx-sx}px`);effect.style.setProperty("--dy",`${ty-sy}px`);
   effect.setAttribute("aria-hidden","true");field.appendChild(effect);
