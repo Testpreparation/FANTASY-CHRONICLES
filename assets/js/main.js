@@ -565,7 +565,7 @@ function doSummon(count){
   const results=[];
   for(let i=0;i<count;i++)results.push(summonOne(count===10&&i===9));
   persist();renderCharacters();
-  $("#gacha-result").innerHTML=results.map(({c,isNew,shards})=>`<div class="pull-result">${portrait(c)}<b>${c.name}</b><small>${"★".repeat(c.rarity)} · ${isNew?"NEW":`メモリー +${shards}`}</small></div>`).join("");
+  $("#gacha-result").innerHTML=results.map(({c,isNew,shards})=>`<div class="pull-result">${portrait(c)}<b>${c.name}</b><small>${"★".repeat(state.characterStars[c.id]||c.rarity)} · ${isNew?"NEW":`メモリー +${shards}`}</small></div>`).join("");
   $("#gacha-result").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 function exchangeGachaPoints(){
