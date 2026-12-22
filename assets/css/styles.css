@@ -314,3 +314,29 @@
 @keyframes victory-particles{0%{opacity:0;transform:translateY(12px) scale(.85)}25%{opacity:1}100%{opacity:0;transform:translateY(-18px) scale(1.08)}}
 @media(max-width:600px){.enemy-strike{width:18px;height:18px}.enemy-strike:after{top:8px;width:27px}.battle-action-banner.victory{top:36%}}
 @media(prefers-reduced-motion:reduce){.enemy-visual.is-attacking,.enemy-strike,.battle-figure.is-victory,.battle-figure.is-victory .battle-figure-art,.victory-sparkles{animation:none!important}.battle-figure.is-victory{filter:drop-shadow(0 0 6px #fff0a6)}}
+
+
+/* Enemy-specific attacks, guardian boss skill, and individual victory gestures */
+.enemy-strike.enemy-slime{background:radial-gradient(circle,#fff 0 8%,#c9f58c 20%,#79c94f 57%,transparent 73%);box-shadow:0 0 13px #a6ed72}
+.enemy-strike.enemy-slime:after{height:8px;top:8px;background:linear-gradient(90deg,transparent,#efffd5,#9ee66b,transparent);transform:rotate(18deg);filter:blur(1px)}
+.enemy-strike.enemy-wolf{width:34px;height:8px;border-radius:50%;background:linear-gradient(90deg,transparent,#fff1d9,#f08a70,#fff1d9,transparent);box-shadow:0 0 12px #ed806e;transform:translate(-50%,-50%) rotate(-38deg);clip-path:polygon(0 50%,18% 0,34% 48%,52% 0,68% 48%,84% 0,100% 50%,84% 100%,68% 52%,52% 100%,34% 52%,18% 100%)}
+.enemy-strike.enemy-wolf:after{display:none}
+.enemy-strike.enemy-guardian{width:32px;height:32px;border:4px solid #d9bd8b;background:radial-gradient(circle,#fff6d7 0 12%,#b9a17a 30%,#756b5d 65%,transparent 72%);box-shadow:0 0 15px #e3c995}
+.enemy-strike.enemy-guardian:after{width:46px;height:5px;left:-11px;top:10px;background:linear-gradient(90deg,transparent,#fff4d4,#a98c60,transparent);transform:rotate(42deg)}
+.enemy-strike.is-boss-skill{width:40px;height:40px;animation:enemy-strike-flight .62s cubic-bezier(.15,.75,.2,1) forwards;box-shadow:0 0 22px #f4d18c}
+.boss-ground-shock{position:absolute;z-index:11;left:var(--sx);top:var(--sy);width:24px;height:24px;border:3px solid #f4d18c;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);animation:boss-shockwave .7s ease-out forwards;box-shadow:0 0 14px #e6bd79}
+.battle-figure.is-victory.victory-kael{animation-name:ally-victory-kael}
+.battle-figure.is-victory.victory-sylph{animation-name:ally-victory-sylph}
+.battle-figure.is-victory.victory-mira{animation-name:ally-victory-mira}
+.battle-figure.is-victory.victory-noct{animation-name:ally-victory-noct}
+.battle-figure.is-victory.victory-rion{animation-name:ally-victory-rion}
+.battle-figure.is-victory.victory-luna,.battle-figure.is-victory.victory-aria{animation-name:ally-victory-spirit}
+@keyframes boss-shockwave{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}35%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(5.5)}}
+@keyframes ally-victory-kael{0%,100%{transform:translateY(0)}25%{transform:translateY(-28px) rotate(-12deg) scale(1.1)}55%{transform:translateY(0) rotate(4deg)}75%{transform:translateY(-9px) rotate(0)}}
+@keyframes ally-victory-sylph{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-34px) rotate(9deg) scale(1.04)}60%{transform:translateY(2px) rotate(-5deg)}80%{transform:translateY(-7px)}}
+@keyframes ally-victory-mira{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-17px) scale(1.12)}65%{transform:translateY(0) scale(.96)}82%{transform:translateY(-6px) scale(1.03)}}
+@keyframes ally-victory-noct{0%,100%{transform:translateY(0)}30%{transform:translateY(-13px) rotate(-3deg) scale(1.08)}55%{transform:translateY(0) scale(1.02)}75%{transform:translateY(-5px)}}
+@keyframes ally-victory-rion{0%,100%{transform:translateY(0) rotate(0)}28%{transform:translateY(-24px) rotate(-8deg) scale(1.07)}52%{transform:translateY(0) rotate(5deg)}78%{transform:translateY(-11px) rotate(0)}}
+@keyframes ally-victory-spirit{0%,100%{transform:translateY(0) scale(1)}25%{transform:translateY(-19px) scale(1.05)}48%{transform:translateY(-27px) scale(1.1)}72%{transform:translateY(-8px) scale(1.02)}}
+@media(max-width:600px){.enemy-strike.enemy-wolf{width:26px}.enemy-strike.enemy-guardian{width:25px;height:25px}.boss-ground-shock{width:18px;height:18px}}
+@media(prefers-reduced-motion:reduce){.boss-ground-shock{animation:none!important;display:none}}
