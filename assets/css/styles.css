@@ -494,3 +494,8 @@
 @keyframes enemy-arrive{0%{opacity:0;transform:translate(95px,-28px) scale(.35);filter:blur(5px)}55%{opacity:1;transform:translate(-8px,0) scale(1.12);filter:blur(0)}75%{transform:translate(4px,0) scale(.96)}100%{opacity:1;transform:translate(0,0) scale(1)}}
 @media(max-width:600px){.enemy{min-width:55px}.enemy-visual{height:55px}.enemy-name{font-size:8px}.enemy-element{font-size:7px}.enemy-hp-value{font-size:6px}}
 @media(prefers-reduced-motion:reduce){.enemy.is-entering{animation:none!important;opacity:1}}
+
+/* Keep the enemy lane opposite the five-character front line. */
+.enemy-line{left:39%;right:2%;justify-content:center;gap:clamp(7px,2.2vw,24px)}
+.enemy.is-entering{animation-delay:calc(var(--enemy-order,0) * .16s)}
+@media(max-width:600px){.enemy-line{left:39%;right:1%;bottom:58px;gap:5px}.battle-allies{width:39%}}
