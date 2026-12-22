@@ -4,6 +4,7 @@ import {CHARACTERS,ENEMIES} from "../assets/js/data.js";
 import {
   getElementMultiplier,
   getAdvantageElement,
+  ELEMENTS,
   calculateElementalDamage,
   calculateIncomingDamage,
   selectEnemyTargets,
@@ -12,10 +13,21 @@ import {
 
 test("elemental triangle gives 25% advantage and 20% disadvantage",()=>{
   assert.equal(getElementMultiplier("火","風"),1.25);
-  assert.equal(getElementMultiplier("風","水"),1.25);
+  assert.equal(getElementMultiplier("風","土"),1.25);
+  assert.equal(getElementMultiplier("土","雷"),1.25);
+  assert.equal(getElementMultiplier("雷","水"),1.25);
   assert.equal(getElementMultiplier("水","火"),1.25);
   assert.equal(getElementMultiplier("風","火"),.8);
+  assert.equal(getElementMultiplier("土","風"),.8);
+  assert.equal(getElementMultiplier("雷","土"),.8);
+  assert.equal(getElementMultiplier("水","雷"),.8);
   assert.equal(getElementMultiplier("火","火"),1);
+});
+test("the game defines seven distinct elements",()=>{
+  assert.deepEqual(ELEMENTS,["火","風","土","雷","水","光","闇"]);
+  assert.equal(new Set(ELEMENTS).size,7);
+  assert.ok(CHARACTERS.every(c=>ELEMENTS.includes(c.element)));
+  assert.ok(ENEMIES.every(e=>ELEMENTS.includes(e.element)));
 });
 test("light and dark counter one another",()=>{
   assert.equal(getElementMultiplier("光","闇"),1.25);

@@ -1,4 +1,6 @@
-const ELEMENT_ADVANTAGE=Object.freeze({火:"風",風:"水",水:"火",光:"闇",闇:"光"});
+export const ELEMENTS=Object.freeze(["火","風","土","雷","水","光","闇"]);
+// Five-element cycle: 火 → 風 → 土 → 雷 → 水 → 火. 光 and 闇 counter each other.
+const ELEMENT_ADVANTAGE=Object.freeze({火:"風",風:"土",土:"雷",雷:"水",水:"火",光:"闇",闇:"光"});
 export function getElementMultiplier(attackerElement,defenderElement){
   if(!attackerElement||!defenderElement)return 1;
   if(ELEMENT_ADVANTAGE[attackerElement]===defenderElement)return 1.25;

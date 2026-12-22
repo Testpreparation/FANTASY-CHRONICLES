@@ -426,3 +426,14 @@
 @media(max-width:600px){.enemy-element{font-size:7px}.status-label.defense{font-size:6px}}
 
 .log-status.is-cleared{color:#648a69;background:#edf5e8;border-color:#d4e5cf}
+
+
+/* New elemental visuals: earth and lightning */
+.battle-projectile.element-土{color:#c8a66e}
+.battle-projectile.element-土:before{width:25px;height:23px;left:4px;top:5px;background:linear-gradient(145deg,#f5dfad,#ad8050 58%,#70523b);clip-path:polygon(50% 0,100% 76%,72% 100%,20% 91%,0 44%);filter:drop-shadow(0 0 8px #c8a66e)}
+.battle-projectile.element-雷{color:#f5d86b}
+.battle-projectile.element-雷:before{width:29px;height:30px;left:2px;top:2px;background:linear-gradient(145deg,#fffbd0,#ffe15d 48%,#e9a52f);clip-path:polygon(57% 0,28% 48%,48% 48%,32% 100%,83% 39%,59% 39%);filter:drop-shadow(0 0 9px #ffe36a)}
+.battle-aura.element-土{color:#d6b17b}
+.battle-aura.element-雷{color:#f6dc7a}
+.battle-skill-cutin.element-土{--cutin-glow:#d6b17b;background:linear-gradient(105deg,#51402ded,#91734bc9 45%,transparent)}
+.battle-skill-cutin.element-雷{--cutin-glow:#ffe27b;background:linear-gradient(105deg,#5c4d26ed,#b69a4dc9 45%,transparent)}
