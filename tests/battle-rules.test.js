@@ -174,3 +174,32 @@ test("enemy attack patterns differ by species and boss phase",()=>{
   assert.equal(phaseTwo.targetMode,"all");
   assert.equal(getEnemyAttackPattern("guardian",0,.4).name,"RIFT SLASH");
 });
+
+import {MAX_PLAYER_LEVEL,MAX_CHARACTER_RANK,MAX_CHARACTER_STARS,EQUIPMENT_SLOTS,GACHA_COST,TEN_GACHA_COST,GACHA_PITY,GACHA_RATES,rollRarity,getDuplicateShardReward,getStarUpgradeCost,equipRankPiece,normalizeProgression} from "../assets/js/progression.js";
+test("Priconne-inspired summon and progression constants are explicit",()=>{
+  assert.equal(GACHA_COST,150);assert.equal(TEN_GACHA_COST,1500);assert.equal(GACHA_PITY,200);
+  assert.deepEqual(GACHA_RATES,{3:.03,2:.18,1:.79});
+  assert.equal(MAX_CHARACTER_STARS,6);assert.equal(MAX_CHARACTER_RANK,43);assert.equal(MAX_PLAYER_LEVEL,403);assert.equal(EQUIPMENT_SLOTS,6);
+});
+test("ten-pull final slot guarantees at least two stars",()=>{
+  assert.equal(rollRarity(()=>0.02,true),3);
+  assert.equal(rollRarity(()=>0.03,true),2);
+  assert.equal(rollRarity(()=>0.999,true),2);
+  assert.equal(rollRarity(()=>0.999,false),1);
+});
+test("duplicate characters become rarity-scaled memory shards",()=>{
+  assert.equal(getDuplicateShardReward(1),5);assert.equal(getDuplicateShardReward(2),10);assert.equal(getDuplicateShardReward(3),50);
+  assert.equal(getStarUpgradeCost(3),50);assert.equal(getStarUpgradeCost(5),120);assert.equal(getStarUpgradeCost(6),null);
+});
+test("character rank advances after six equipped slots and preserves material balance",()=>{
+  let p={rank:1,equipped:0},materials=6;
+  for(let i=0;i<6;i++){const next=equipRankPiece(p,materials);assert.ok(next);p=next.progress;materials=next.materials;}
+  assert.deepEqual(p,{rank:2,equipped:0});assert.equal(materials,0);
+  assert.equal(equipRankPiece(p,0),null);
+});
+test("old version-one saves receive compatible six-star, rank and pity defaults",()=>{
+  const old=normalizeProgression({rank:12,exp:2200},CHARACTERS);
+  assert.equal(old.rank,12);assert.equal(old.gachaPoints,0);
+  assert.equal(old.characterStars.luna,3);assert.deepEqual(old.characterRanks.luna,{rank:1,equipped:0});
+  assert.equal(old.characterShards.luna,0);
+});

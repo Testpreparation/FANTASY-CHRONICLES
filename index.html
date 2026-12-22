@@ -17,7 +17,7 @@
         <span><b>FANTASY</b><small>CHRONICLES</small></span>
       </a>
       <div class="player-status">
-        <span class="level">RANK <b id="player-rank">1</b></span>
+        <span class="level">RANK <b id="player-rank">1</b><small> / <span id="player-rank-cap">403</span></small><small class="player-exp">EXP <span id="player-exp">0</span></small></span>
         <span class="currency"><span class="gem">◆</span><b id="gem-count">1500</b></span>
         <button class="icon-button" id="settings-button" aria-label="設定">⚙</button>
       </div>
@@ -26,6 +26,7 @@
       <span>🪙 <b id="resource-gold">2,500</b><small>ゴールド</small></span>
       <span>📘 <b id="resource-books">10</b><small>経験の書</small></span>
       <span>✦ <b id="resource-skills">5</b><small>スキル素材</small></span>
+      <span>⚒ <b id="resource-rank-materials">6</b><small>装備素材</small></span>
       <div id="resource-crystals" class="resource-crystals" aria-label="7属性の結晶"></div>
     </aside>
 
@@ -93,10 +94,11 @@
 
       <section class="screen content-screen" data-screen="gacha">
         <div class="page-heading"><span class="eyebrow">STARLIGHT SUMMON</span><h1>星詠みの召喚</h1><p>星の光に願いを込めて、新たな仲間を迎えよう。</p></div>
-        <div class="gacha-banner"><div class="gacha-rings"></div><div class="gacha-copy"><span class="eyebrow">PICK UP · PERMANENT</span><h2>星空に願う出会い</h2><p>出会いは、運命を変える。</p><span class="rate-note">★3 出現率 3% · ★2 18% · ★1 79%</span></div></div>
+        <div class="gacha-banner"><div class="gacha-rings"></div><div class="gacha-copy"><span class="eyebrow">PICK UP · PERMANENT</span><h2>星空に願う出会い</h2><p>出会いは、運命を変える。</p><span class="rate-note">★3 3% · ★2 18% · ★1 79%<br>10回目は★2以上確定</span></div></div>
         <div class="gacha-cost"><span>召喚専用通貨 · 所持 星晶石</span><b>◆ <span id="gacha-gems">1500</span></b></div>
+        <div class="gacha-pity-panel"><div><b>交換ポイント</b><strong><span id="gacha-points">0</span> / 200 Pt</strong><small>あと <span id="gacha-pity-remaining">200</span> 回で★3交換</small></div><button class="secondary-button" id="exchange-points" disabled>200Ptで交換</button></div>
         <div class="gacha-buttons"><button class="primary-button" id="single-pull">1回召喚 <small>◆ 150</small></button><button class="gold-button" id="ten-pull">10回召喚 <small>◆ 1,500</small></button></div>
-        <p class="fine-print">※本作は開発中のオリジナルゲームです。召喚結果はゲーム内の仮設定に基づきます。</p>
+        <p class="fine-print">※1回150星晶石／10回1,500星晶石。10回召喚の10人目は★2以上確定。200Ptで★3キャラクター1人と交換できます。</p>
         <div id="gacha-result" class="gacha-result" aria-live="polite"></div>
       </section>
 
@@ -104,7 +106,7 @@
         <div class="page-heading"><span class="eyebrow">ADVENTURERS' GUILD</span><h1>ギルド</h1><p>これまでの旅の歩み。</p></div>
         <div class="guild-card"><span class="guild-emblem">♧</span><h2>星詠みの旅人</h2><p>あなたの冒険者ギルド</p><div class="guild-stats"><div><b id="guild-battles">0</b><small>勝利数</small></div><div><b id="guild-summons">0</b><small>召喚回数</small></div><div><b id="guild-level">1</b><small>冒険ランク</small></div></div></div>
         <div class="section-heading"><div><span class="eyebrow">GROWTH MATERIALS</span><h2>育成素材</h2></div></div>
-        <div class="resource-inventory"><div><span>🪙</span><b>ゴールド</b><strong id="guild-resource-gold">2,500</strong><small>レベルアップなどに使用</small></div><div><span>📘</span><b>経験の書</b><strong id="guild-resource-books">10</strong><small>レベルアップに使用</small></div><div><span>✦</span><b>スキル素材</b><strong id="guild-resource-skills">5</strong><small>スキル強化に使用</small></div><div class="resource-inventory-elements"><b>属性結晶</b><small>各属性キャラクターの育成に使用</small><div id="resource-crystals-copy"></div></div></div>
+        <div class="resource-inventory"><div><span>🪙</span><b>ゴールド</b><strong id="guild-resource-gold">2,500</strong><small>レベルアップなどに使用</small></div><div><span>📘</span><b>経験の書</b><strong id="guild-resource-books">10</strong><small>レベルアップに使用</small></div><div><span>✦</span><b>スキル素材</b><strong id="guild-resource-skills">5</strong><small>スキル強化に使用</small></div><div><span>⚒</span><b>装備素材</b><strong id="guild-resource-rank-materials">6</strong><small>キャラランク装備に使用</small></div><div class="resource-inventory-elements"><b>属性結晶</b><small>各属性キャラクターの育成に使用</small><div id="resource-crystals-copy"></div></div></div>
         <div class="section-heading"><div><span class="eyebrow">SYSTEM</span><h2>データ管理</h2></div></div>
         <div class="data-actions"><button class="secondary-button" id="export-save">データをバックアップ</button><button class="secondary-button" id="import-save">バックアップを復元</button><input id="import-file" type="file" accept="application/json" hidden></div>
         <p class="fine-print">セーブデータはこの端末のブラウザ内に保存されます。ブラウザのデータ削除や端末変更に備えて、定期的にバックアップしてください。</p>

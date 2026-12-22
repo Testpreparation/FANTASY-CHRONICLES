@@ -4,6 +4,7 @@ import { renderEnemyArt } from "./enemy-art.js";
 import { ELEMENTS, ELEMENT_INFO, calculateElementalDamage, getElementMultiplier, getAdvantageElement, calculateIncomingDamage, selectEnemyTargets, tickPoison, tickBurn, getEnemyAttackPattern, getBossPhase } from "./battle-rules.js";
 import { loadGame, saveGame, exportGame, importGame } from "./storage.js";
 import { ELEMENT_MATERIALS, getLevelUpCost, spendLevelUpResources, getSkillUpgradeCost, spendSkillUpgradeResources, grantQuestRewards } from "./economy.js";
+import { MAX_PLAYER_LEVEL, MAX_CHARACTER_RANK, MAX_CHARACTER_STARS, EQUIPMENT_SLOTS, GACHA_COST, TEN_GACHA_COST, GACHA_PITY, GACHA_RATES, rollRarity, chooseCharacter, getDuplicateShardReward, getStarUpgradeCost, equipRankPiece } from "./progression.js";
 let state=loadGame();
 let battle=null;
 let auto=true;
@@ -18,7 +19,7 @@ const character=id=>CHARACTERS.find(c=>c.id===id);
 const owned=()=>state.owned.map(character).filter(Boolean);
 function persist(){saveGame(state);renderStatus();}
 function renderStatus(){
-  $("#player-rank").textContent=state.rank;$("#gem-count").textContent=state.gems;$("#gacha-gems").textContent=state.gems;
+  $("#player-rank").textContent=state.rank;$("#player-rank-cap").textContent=MAX_PLAYER_LEVEL;$("#player-exp").textContent=state.exp.toLocaleString("ja-JP");$("#gacha-points").textContent=state.gachaPoints;$("#gacha-pity-remaining").textContent=Math.max(0,GACHA_PITY-state.gachaPoints);$("#exchange-points").disabled=state.gachaPoints<GACHA_PITY;$("#gem-count").textContent=state.gems;$("#gacha-gems").textContent=state.gems;
   $("#guild-battles").textContent=state.wins;$("#guild-summons").textContent=state.summons;$("#guild-level").textContent=state.rank;
   $("#collection-count").textContent=state.owned.length;$("#collection-total").textContent=CHARACTERS.length;
   $("#resource-gold").textContent=state.resources.gold.toLocaleString("ja-JP");
@@ -27,6 +28,8 @@ function renderStatus(){
   $("#guild-resource-gold").textContent=state.resources.gold.toLocaleString("ja-JP");
   $("#guild-resource-books").textContent=state.resources.expBooks.toLocaleString("ja-JP");
   $("#guild-resource-skills").textContent=state.resources.skillMaterials.toLocaleString("ja-JP");
+  $("#resource-rank-materials").textContent=state.resources.rankMaterials.toLocaleString("ja-JP");
+  $("#guild-resource-rank-materials").textContent=state.resources.rankMaterials.toLocaleString("ja-JP");
   $("#resource-crystals").innerHTML=ELEMENT_MATERIALS.map(element=>`<span class="resource-crystal element-tone-${ELEMENT_INFO[element].tone}" title="${element}属性結晶">${ELEMENT_INFO[element].symbol} ${state.resources.elementCrystals[element]}</span>`).join("");
   $("#resource-crystals-copy").innerHTML=ELEMENT_MATERIALS.map(element=>`<span class="resource-crystal element-tone-${ELEMENT_INFO[element].tone}">${ELEMENT_INFO[element].symbol} ${element} ${state.resources.elementCrystals[element]}</span>`).join("");
   $("#party-count").textContent=state.party.length;
@@ -104,8 +107,31 @@ function showCharacter(id){
   const cost=getLevelUpCost(level);
   const skillLevel=state.skillLevels[id]||1;
   const skillCost=getSkillUpgradeCost(skillLevel);
-  showDialog(`<div class="eyebrow">CHARACTER PROFILE</div>${portrait(c,"portrait-large")}<h2>${c.name}</h2><p>${c.title}<br>${elementBadge(c.element)} ／ 役割：${c.role}<br>レベル：${level}<br>HP ${c.hp+level*35} · ATK ${c.atk+level*8} · DEF ${c.def+level*5}</p><p><b>${c.skill} · スキルLv.${skillLevel}</b><br>${c.skillText}</p><div class="upgrade-cost skill-upgrade-cost"><b>スキル強化（最大Lv.5）</b><span>🪙 ${skillCost.gold.toLocaleString("ja-JP")} ゴールド</span><span>✦ スキル素材 × ${skillCost.skillMaterials}</span><button class="secondary-button" id="skill-up" ${skillLevel>=5?"disabled":""}>スキルを強化</button></div>${inParty?'<p class="party-state">現在パーティーに編成中</p>':'<button class="secondary-button" id="party-edit">パーティーに編成</button>'}<div class="upgrade-cost"><b>次のレベルに必要な素材</b><span>🪙 ${cost.gold.toLocaleString("ja-JP")} ゴールド</span><span>📘 経験の書 × ${cost.expBooks}</span><span>${ELEMENT_INFO[c.element].symbol} ${c.element}属性結晶 × ${cost.elementCrystals}</span></div><button class="secondary-button" id="level-up">レベルアップ</button>`);
+  const stars=state.characterStars[id]||c.rarity;
+  const starCost=getStarUpgradeCost(stars);
+  const shards=state.characterShards[id]||0;
+  const rankProgress=state.characterRanks[id]||{rank:1,equipped:0};
+  const rankCost=rankProgress.rank;
+  const rankMax=rankProgress.rank>=MAX_CHARACTER_RANK;
+  const canLevel=level<state.rank;
+  const rankSlots=Array.from({length:EQUIPMENT_SLOTS},(_,i)=>'<span class="rank-slot '+(i<rankProgress.equipped?'is-equipped':'')+'">'+(i<rankProgress.equipped?'✦':'◇')+'</span>').join("");
+  showDialog(`<div class="eyebrow">CHARACTER PROFILE</div>${portrait(c,"portrait-large")}<h2>${c.name}</h2><p>${c.title}<br>${elementBadge(c.element)} ／ 役割：${c.role}<br>レベル：${level} ／ プレイヤーランク上限：${state.rank}<br>HP ${c.hp+level*35} · ATK ${c.atk+level*8} · DEF ${c.def+level*5}</p>
+  <section class="character-growth-panel"><b>才能開花</b><div class="growth-stars">${"★".repeat(stars)}${"☆".repeat(MAX_CHARACTER_STARS-stars)}</div><small>現在 ★${stars} ／ 最大 ★6 · 専用メモリー ${shards}個</small><button class="secondary-button" id="star-up" ${!starCost||shards<starCost?"disabled":""}>才能開花（必要 ${starCost??"—"}個）</button></section>
+  <section class="character-growth-panel"><b>装備・ランク</b><strong>RANK ${rankProgress.rank} / ${MAX_CHARACTER_RANK}</strong><div class="rank-slots">${rankSlots}</div><small>装備枠 ${rankProgress.equipped}/${EQUIPMENT_SLOTS} · 装備素材 ${state.resources.rankMaterials}個（次の装備：${rankCost}個）</small><button class="secondary-button" id="rank-equip" ${rankMax||state.resources.rankMaterials<rankCost?"disabled":""}>装備を集める・装着する</button></section>
+  <p><b>${c.skill} · スキルLv.${skillLevel}</b><br>${c.skillText}</p><div class="upgrade-cost skill-upgrade-cost"><b>スキル強化（最大Lv.5）</b><span>🪙 ${skillCost.gold.toLocaleString("ja-JP")} ゴールド</span><span>✦ スキル素材 × ${skillCost.skillMaterials}</span><button class="secondary-button" id="skill-up" ${skillLevel>=5?"disabled":""}>スキルを強化</button></div>${inParty?'<p class="party-state">現在パーティーに編成中</p>':'<button class="secondary-button" id="party-edit">パーティーに編成</button>'}<div class="upgrade-cost"><b>次のレベルに必要な素材</b><span>🪙 ${cost.gold.toLocaleString("ja-JP")} ゴールド</span><span>📘 経験の書 × ${cost.expBooks}</span><span>${ELEMENT_INFO[c.element].symbol} ${c.element}属性結晶 × ${cost.elementCrystals}</span><small>キャラクターレベルはプレイヤーランク（現在 ${state.rank}）まで上げられます。</small></div><button class="secondary-button" id="level-up" ${!canLevel?"disabled":""}>${canLevel?"レベルアップ":"プレイヤーランクを上げると解放"}</button>`);
   if(!inParty)$("#party-edit").addEventListener("click",()=>editParty(id));
+  $("#star-up").addEventListener("click",()=>{
+    const required=getStarUpgradeCost(state.characterStars[id]||c.rarity);
+    if(!required||state.characterShards[id]<required)return;
+    state.characterShards[id]-=required;state.characterStars[id]++;
+    persist();renderCharacters();showCharacter(id);
+  });
+  $("#rank-equip").addEventListener("click",()=>{
+    const result=equipRankPiece(state.characterRanks[id],state.resources.rankMaterials);
+    if(!result)return;
+    state.characterRanks[id]=result.progress;state.resources.rankMaterials=result.materials;
+    persist();showCharacter(id);
+  });
   $("#skill-up").addEventListener("click",()=>{
     const current=state.skillLevels[id]||1;
     if(current>=5)return;
@@ -114,6 +140,7 @@ function showCharacter(id){
     state.resources=next;state.skillLevels[id]=current+1;persist();showCharacter(id);
   });
   $("#level-up").addEventListener("click",()=>{
+    if(!canLevel)return;
     const next=spendLevelUpResources(state.resources,c.element,state.levels[id]||1);
     if(!next){$("#dialog-content").insertAdjacentHTML("beforeend",'<p class="resource-warning">育成素材が足りません。冒険で素材を集めてください。</p>');return;}
     state.resources=next;state.levels[id]=(state.levels[id]||1)+1;persist();showCharacter(id);
@@ -495,7 +522,7 @@ function showDefeatPose(){
 function winBattle(){
   finishBattle("勝利！星の光が仲間を包み込む。","victory");
   showVictoryPose();
-  state.wins++;state.gems+=100;state.resources=grantQuestRewards(state.resources,[...new Set(battle.rewardElements)]);state.exp+=50;state.rank=1+Math.floor(state.exp/200);state.cleared=true;persist();
+  state.wins++;state.gems+=100;state.resources=grantQuestRewards(state.resources,[...new Set(battle.rewardElements)]);state.exp+=50;state.rank=Math.min(MAX_PLAYER_LEVEL,1+Math.floor(state.exp/200));state.resources.rankMaterials+=6;state.cleared=true;persist();
   setTimeout(()=>battleResultDialog("victory"),650);
 }
 function loseBattle(){
@@ -515,24 +542,48 @@ $("#retreat-button").addEventListener("click",()=>{
   navigate("adventure");
 });
 $("#battle-party").addEventListener("click",e=>{const b=e.target.closest("[data-skill]");if(b)useSkill(b.dataset.skill);});
-function summonOne(){
-  if(state.gems<150){showDialog("<h2>星晶石が足りません</h2><p>冒険を進めて星晶石を集めましょう。</p>");return;}
-  state.gems-=150;state.summons++;
-  const roll=Math.random();const rarity=roll<.03?3:roll<.21?2:1;
+function summonOne(guaranteeTwoStar=false){
+  state.gems-=GACHA_COST;state.summons++;
+  const rarity=rollRarity(Math.random,guaranteeTwoStar);
   const pool=CHARACTERS.filter(c=>c.rarity===rarity);
-  const c=pool[Math.floor(Math.random()*pool.length)];
+  const c=chooseCharacter(pool);
   const isNew=!state.owned.includes(c.id);
-  if(isNew){state.owned.push(c.id);state.levels[c.id]=1;}else state.gems+=30;
-  persist();return {c,isNew};
+  state.gachaPoints=Math.min(GACHA_PITY,(state.gachaPoints||0)+1);
+  if(isNew){
+    state.owned.push(c.id);state.levels[c.id]=1;state.characterStars[c.id]=c.rarity;
+    state.characterRanks[c.id]={rank:1,equipped:0};state.characterShards[c.id]=0;
+  }else{
+    state.characterShards[c.id]=(state.characterShards[c.id]||0)+getDuplicateShardReward(rarity);
+  }
+  return {c,isNew,shards:isNew?0:getDuplicateShardReward(rarity)};
 }
 function doSummon(count){
-  if(count===10&&state.gems<1500){showDialog("<h2>星晶石が足りません</h2><p>10回召喚には星晶石が1,500個必要です。</p>");return;}
-  const results=[];for(let i=0;i<count;i++){const r=summonOne();if(!r)break;results.push(r);}
-  $("#gacha-result").innerHTML=results.map(({c,isNew})=>`<div class="pull-result">${portrait(c)}<b>${c.name}</b><small>${"★".repeat(c.rarity)} · ${isNew?"NEW":"所持済み"}</small></div>`).join("");
-  if(results.length)$("#gacha-result").scrollIntoView({behavior:"smooth",block:"nearest"});
+  const cost=count===10?TEN_GACHA_COST:GACHA_COST;
+  if(state.gems<cost){showDialog(`<h2>星晶石が足りません</h2><p>${count===10?"10回召喚":"1回召喚"}には星晶石 ${cost.toLocaleString("ja-JP")}個が必要です。</p>`);return;}
+  const results=[];
+  for(let i=0;i<count;i++)results.push(summonOne(count===10&&i===9));
+  persist();renderCharacters();
+  $("#gacha-result").innerHTML=results.map(({c,isNew,shards})=>`<div class="pull-result">${portrait(c)}<b>${c.name}</b><small>${"★".repeat(c.rarity)} · ${isNew?"NEW":`メモリー +${shards}`}</small></div>`).join("");
+  $("#gacha-result").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function exchangeGachaPoints(){
+  if(state.gachaPoints<GACHA_PITY){showDialog("<h2>交換ポイントが足りません</h2><p>召喚ポイント200Ptで交換できます。</p>");return;}
+  const pool=CHARACTERS.filter(c=>c.rarity===3);
+  showDialog(`<div class="eyebrow">STARLIGHT EXCHANGE</div><h2>キャラクター交換</h2><p>召喚ポイント200Ptを消費して、★3キャラクターを1人選べます。</p><div class="exchange-list">${pool.map(c=>`<button class="secondary-button" data-exchange-character="${c.id}">${c.name} · ★★★</button>`).join("")}</div>`);
+  $("#dialog-content").querySelectorAll("[data-exchange-character]").forEach(button=>button.addEventListener("click",()=>{
+    const c=character(button.dataset.exchangeCharacter);
+    state.gachaPoints-=GACHA_PITY;
+    const isNew=!state.owned.includes(c.id);
+    if(isNew){state.owned.push(c.id);state.levels[c.id]=1;state.characterStars[c.id]=c.rarity;state.characterRanks[c.id]={rank:1,equipped:0};state.characterShards[c.id]=0;}
+    else state.characterShards[c.id]=(state.characterShards[c.id]||0)+getDuplicateShardReward(c.rarity);
+    persist();renderCharacters();$("#result-dialog").close();
+    $("#gacha-result").innerHTML=`<div class="pull-result">${portrait(c)}<b>${c.name}</b><small>${isNew?"NEW":"メモリー +"+getDuplicateShardReward(c.rarity)}</small></div>`;
+  }));
 }
 $("#single-pull").addEventListener("click",()=>doSummon(1));
 $("#ten-pull").addEventListener("click",()=>doSummon(10));
+$("#exchange-points").addEventListener("click",exchangeGachaPoints);
+
 $("#export-save").addEventListener("click",()=>exportGame(state));
 $("#import-save").addEventListener("click",()=>$("#import-file").click());
 $("#import-file").addEventListener("change",async e=>{
