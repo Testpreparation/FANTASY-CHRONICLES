@@ -129,8 +129,8 @@ function nextWave(){
   if(!battle||battle.finished)return;
   if(battle.wave>=3){winBattle();return;}
   const formations=[
-    [{id:"slime",scale:.72},{id:"slime",scale:.72}],
-    [{id:"wolf",scale:.88},{id:"wolf",scale:.88}],
+    [{id:"slime",scale:.5},{id:"slime",scale:.72}],
+    [{id:"wolf",scale:.5},{id:"wolf",scale:.88}],
     [{id:"guardian",scale:1}]
   ];
   battle.enemies=formations[battle.wave].map((slot,index)=>{
@@ -320,7 +320,6 @@ function useSkill(id){
   const cleansed=[];
   const elementalNotes=[];
   let skillDamage=0;
-  let skillTarget=null;
   if(c.element==="火"){const target=battle.enemies[0];if(target){target.burn={turns:3,damage:Math.max(18,Math.round(c.atk*.28))};elementalNotes.push("BURN");}}
   else if(c.element==="風"){battle.party.forEach(x=>x.gauge=Math.min(100,x.gauge+12));elementalNotes.push("TP BOOST");}
   else if(c.element==="土"){battle.partyDefenseTurns=Math.max(battle.partyDefenseTurns,3);battle.partyDefenseRate=Math.min(battle.partyDefenseRate||1,.58);elementalNotes.push("EARTH GUARD");}
