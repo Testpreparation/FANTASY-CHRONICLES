@@ -56,3 +56,14 @@ export function normalizeProgression(saved={},characters=[]){
     characterStars:stars,characterRanks:ranks,characterShards:shards
   };
 }
+
+export function rollSummonBatch(pool,count,random=Math.random){
+  if(count!==1&&count!==10)throw new RangeError("召喚回数は1回または10回を指定してください。");
+  if(!Array.isArray(pool)||pool.length===0)throw new Error("召喚対象のキャラクターがいません。");
+  return Array.from({length:count},(_,index)=>{
+    const rarity=rollRarity(random,count===10&&index===9);
+    const tierPool=pool.filter(character=>character.rarity===rarity);
+    const character=chooseCharacter(tierPool,random,GACHA_FEATURED_ID);
+    return {character,rarity,isPickup:character.id===GACHA_FEATURED_ID};
+  });
+}

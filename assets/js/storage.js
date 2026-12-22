@@ -3,7 +3,7 @@ import { normalizeResources } from "./economy.js";
 import { MAX_PLAYER_LEVEL, MAX_CHARACTER_RANK, MAX_CHARACTER_STARS, normalizeProgression } from "./progression.js";
 const KEY = "fantasy-chronicles-save-v1";
 const initialState = () => ({
-  version:2,gems:1500,rank:1,exp:0,wins:0,summons:0,cleared:false,gachaPoints:0,
+  version:2,gems:1500,rank:1,exp:0,wins:0,summons:0,cleared:false,gachaPoints:0,gachaHistory:[],
   resources:normalizeResources(),
   owned:["luna","kael","sylph","mira","noct"],
   party:["luna","kael","sylph","mira","noct"],
@@ -17,7 +17,7 @@ function normalizeSave(saved){
   const defaults=initialState();
   const merged={...defaults,...saved};
   const progression=normalizeProgression(merged,CHARACTERS);
-  merged.version=2;merged.rank=progression.rank;merged.exp=progression.exp;merged.gachaPoints=progression.gachaPoints;
+  merged.version=2;merged.gachaHistory=Array.isArray(saved.gachaHistory)?saved.gachaHistory.filter(entry=>entry&&CHARACTERS.some(c=>c.id===entry.characterId)&&[1,2,3].includes(Number(entry.rarity))).slice(0,50):[];merged.rank=progression.rank;merged.exp=progression.exp;merged.gachaPoints=progression.gachaPoints;
   merged.characterStars=progression.characterStars;merged.characterRanks=progression.characterRanks;merged.characterShards=progression.characterShards;
   merged.gems=Math.max(0,Math.floor(Number(merged.gems)||0));
   merged.wins=Math.max(0,Math.floor(Number(merged.wins)||0));

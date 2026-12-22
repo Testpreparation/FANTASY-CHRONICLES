@@ -94,12 +94,13 @@
 
       <section class="screen content-screen" data-screen="gacha">
         <div class="page-heading"><span class="eyebrow">STARLIGHT SUMMON</span><h1>星詠みの召喚</h1><p>星の光に願いを込めて、新たな仲間を迎えよう。</p></div>
-        <div class="gacha-banner"><div class="gacha-rings"></div><div class="gacha-copy"><span class="eyebrow">PICK UP · LUNA</span><h2>星空に願う出会い</h2><p>出会いは、運命を変える。</p><span class="rate-note">★3 3%（ピックアップ 0.7%）<br>★2 18% · ★1 79%<br>10回目は★2以上確定</span></div></div>
+        <div class="gacha-banner"><div class="gacha-rings"></div><div id="gacha-featured-visual" class="gacha-featured-visual" aria-hidden="true"></div><div class="gacha-copy"><span class="eyebrow">PICK UP · LUNA</span><h2>星空に願う出会い</h2><p>出会いは、運命を変える。</p><span class="rate-note">★3 合計3%（ルナ0.7%）<br>その他★3 2.3% · ★2 18% · ★1 79%<br>10回目は★2以上確定</span></div></div>
         <div class="gacha-cost"><span>召喚専用通貨 · 所持 星晶石</span><b>◆ <span id="gacha-gems">1500</span></b></div>
         <div class="gacha-pity-panel"><div><b>交換ポイント</b><strong><span id="gacha-points">0</span> / 200 Pt</strong><small>あと <span id="gacha-pity-remaining">200</span> 回で★3交換</small></div><button class="secondary-button" id="exchange-points" disabled>200Ptで交換</button></div>
         <div class="gacha-buttons"><button class="primary-button" id="single-pull">1回召喚 <small>◆ 150</small></button><button class="gold-button" id="ten-pull">10回召喚 <small>◆ 1,500</small></button></div>
         <p class="fine-print">※1回150星晶石／10回1,500星晶石。10回召喚の10人目は★2以上確定（★3：3%／★2：97%）。200Ptでピックアップ中の★3キャラクターと交換できます。</p>
         <div id="gacha-result" class="gacha-result" aria-live="polite"></div>
+        <section class="gacha-history-panel"><div class="section-heading"><div><span class="eyebrow">SUMMON RECORD</span><h2>召喚履歴</h2></div><small>最新10件</small></div><div id="gacha-history" class="gacha-history-list"><p class="gacha-history-empty">召喚履歴はまだありません。</p></div></section>
       </section>
 
       <section class="screen content-screen" data-screen="guild">

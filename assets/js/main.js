@@ -4,7 +4,7 @@ import { renderEnemyArt } from "./enemy-art.js";
 import { ELEMENTS, ELEMENT_INFO, calculateElementalDamage, getElementMultiplier, getAdvantageElement, calculateIncomingDamage, selectEnemyTargets, tickPoison, tickBurn, getEnemyAttackPattern, getBossPhase } from "./battle-rules.js";
 import { loadGame, saveGame, exportGame, importGame } from "./storage.js";
 import { ELEMENT_MATERIALS, getLevelUpCost, spendLevelUpResources, getSkillUpgradeCost, spendSkillUpgradeResources, grantQuestRewards } from "./economy.js";
-import { MAX_PLAYER_LEVEL, MAX_CHARACTER_RANK, MAX_CHARACTER_STARS, EQUIPMENT_SLOTS, GACHA_COST, TEN_GACHA_COST, GACHA_PITY, GACHA_FEATURED_ID, GACHA_RATES, rollRarity, chooseCharacter, getDuplicateShardReward, getStarUpgradeCost, equipRankPiece } from "./progression.js";
+import { MAX_PLAYER_LEVEL, MAX_CHARACTER_RANK, MAX_CHARACTER_STARS, EQUIPMENT_SLOTS, GACHA_COST, TEN_GACHA_COST, GACHA_PITY, GACHA_FEATURED_ID, GACHA_RATES, rollRarity, chooseCharacter, rollSummonBatch, getDuplicateShardReward, getStarUpgradeCost, equipRankPiece } from "./progression.js";
 let state=loadGame();
 let battle=null;
 let auto=true;
@@ -12,6 +12,8 @@ let battleSpeed=1;
 let autoTimer=null;
 let battleTickBusy=false;
 let featuredIndex=0;
+let summonRevealTimers=[];
+let summonAnimationToken=0;
 let characterElementFilter="all";
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
@@ -36,6 +38,18 @@ function renderStatus(){
   $("#resource-crystals-copy").innerHTML=ELEMENT_MATERIALS.map(element=>`<span class="resource-crystal element-tone-${ELEMENT_INFO[element].tone}">${ELEMENT_INFO[element].symbol} ${element} ${state.resources.elementCrystals[element]}</span>`).join("");
   $("#party-count").textContent=state.party.length;
   renderAdventure();
+  renderGachaHistory();
+}
+function renderGachaHistory(){
+  const target=$("#gacha-history");
+  if(!target)return;
+  const history=state.gachaHistory||[];
+  target.innerHTML=history.length?history.slice(0,10).map(entry=>{
+    const c=character(entry.characterId);if(!c)return "";
+    const date=new Date(entry.timestamp||0);
+    const time=Number.isNaN(date.getTime())?"":date.toLocaleString("ja-JP",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
+    return `<div class="gacha-history-row"><span class="history-rarity rarity-${entry.rarity}">★${entry.rarity}</span><b>${c.name}</b>${entry.isPickup?'<em>PICK UP</em>':""}<small>${time}</small></div>`;
+  }).join(""):'<p class="gacha-history-empty">召喚履歴はまだありません。</p>';
 }
 function renderAdventure(){
   const status=$("#quest-log-status");
@@ -544,30 +558,52 @@ $("#retreat-button").addEventListener("click",()=>{
   navigate("adventure");
 });
 $("#battle-party").addEventListener("click",e=>{const b=e.target.closest("[data-skill]");if(b)useSkill(b.dataset.skill);});
-function summonOne(guaranteeTwoStar=false){
-  state.gems-=GACHA_COST;state.summons++;
-  const rarity=rollRarity(Math.random,guaranteeTwoStar);
-  const pool=CHARACTERS.filter(c=>c.rarity===rarity);
-  const c=chooseCharacter(pool,Math.random,GACHA_FEATURED_ID);
-  const isNew=!state.owned.includes(c.id);
-  state.gachaPoints=Math.min(GACHA_PITY,(state.gachaPoints||0)+1);
-  if(isNew){
-    state.owned.push(c.id);state.levels[c.id]=1;state.characterStars[c.id]=c.rarity;
-    state.characterRanks[c.id]={rank:1,equipped:0};state.characterShards[c.id]=0;
-  }else{
-    state.characterShards[c.id]=(state.characterShards[c.id]||0)+getDuplicateShardReward(rarity);
-  }
-  return {c,isNew,shards:isNew?0:getDuplicateShardReward(rarity)};
+function stopSummonReveal(revealAll=false){
+  summonRevealTimers.forEach(timer=>clearTimeout(timer));
+  summonRevealTimers=[];
+  summonAnimationToken++;
+  if(revealAll)$("#gacha-result").querySelectorAll(".pull-result").forEach(card=>card.classList.remove("is-concealed"));
+  $("#single-pull").disabled=false;$("#ten-pull").disabled=false;
+  const skip=$("#skip-gacha-reveal");if(skip)skip.remove();
 }
 function doSummon(count){
   const cost=count===10?TEN_GACHA_COST:GACHA_COST;
   if(state.gems<cost){showDialog(`<h2>星晶石が足りません</h2><p>${count===10?"10回召喚":"1回召喚"}には星晶石 ${cost.toLocaleString("ja-JP")}個が必要です。</p>`);return;}
-  const results=[];
-  for(let i=0;i<count;i++)results.push(summonOne(count===10&&i===9));
-  persist();renderCharacters();
-  $("#gacha-result").innerHTML=results.map(({c,isNew,shards})=>`<div class="pull-result">${portrait(c)}<b>${c.name}</b><small>${"★".repeat(state.characterStars[c.id]||c.rarity)} · ${isNew?"NEW":`メモリー +${shards}`}</small></div>`).join("");
+  stopSummonReveal(false);
+  const pulls=rollSummonBatch(CHARACTERS,count);
+  const results=pulls.map(pull=>{
+    const c=pull.character;
+    const isNew=!state.owned.includes(c.id);
+    if(isNew){
+      state.owned.push(c.id);state.levels[c.id]=1;state.characterStars[c.id]=c.rarity;
+      state.characterRanks[c.id]={rank:1,equipped:0};state.characterShards[c.id]=0;
+    }else state.characterShards[c.id]=(state.characterShards[c.id]||0)+getDuplicateShardReward(pull.rarity);
+    state.gachaPoints=Math.min(GACHA_PITY,(state.gachaPoints||0)+1);
+    state.gachaHistory.unshift({characterId:c.id,rarity:pull.rarity,isPickup:pull.isPickup,timestamp:Date.now()});
+    return {...pull,isNew,shards:isNew?0:getDuplicateShardReward(pull.rarity)};
+  });
+  state.gachaHistory=state.gachaHistory.slice(0,50);
+  state.summons+=count;state.gems-=cost;
+  persist();renderCharacters();renderGachaHistory();
+  $("#gacha-result").innerHTML=`<div class="gacha-results-head"><div><span class="eyebrow">SUMMON RESULTS</span><b>${count}回召喚の結果</b></div><button type="button" class="secondary-button" id="skip-gacha-reveal">演出をスキップ</button></div><div class="gacha-result-grid">${results.map(({character:c,rarity,isPickup,isNew,shards},index)=>`<article class="pull-result pull-rarity-${rarity} is-concealed" data-pull-index="${index}"><div class="pull-card-back"><span>✦</span><small>FANTASY CHRONICLES</small></div><div class="pull-card-front"><span class="pull-rarity-label">★${rarity}</span>${isPickup?'<span class="pull-pickup-label">PICK UP</span>':""}${portrait(c)}<b>${c.name}</b><small>${isNew?"NEW":`メモリー +${shards}`}</small></div></article>`).join("")}</div>`;
+  $("#single-pull").disabled=true;$("#ten-pull").disabled=true;
+  const token=++summonAnimationToken;
+  $("#skip-gacha-reveal").addEventListener("click",()=>stopSummonReveal(true));
+  const cards=[...$("#gacha-result").querySelectorAll(".pull-result")];
+  cards.forEach((card,index)=>{
+    const timer=setTimeout(()=>{
+      if(token!==summonAnimationToken)return;
+      card.classList.remove("is-concealed");
+      if(index===cards.length-1){
+        summonRevealTimers=[];$("#single-pull").disabled=false;$("#ten-pull").disabled=false;
+        const skip=$("#skip-gacha-reveal");if(skip)skip.remove();
+      }
+    },260+index*260);
+    summonRevealTimers.push(timer);
+  });
   $("#gacha-result").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
+
 function exchangeGachaPoints(){
   if(state.gachaPoints<GACHA_PITY){showDialog("<h2>交換ポイントが足りません</h2><p>召喚ポイント200Ptで交換できます。</p>");return;}
   const c=character(GACHA_FEATURED_ID);
@@ -585,6 +621,7 @@ function exchangeGachaPoints(){
 $("#single-pull").addEventListener("click",()=>doSummon(1));
 $("#ten-pull").addEventListener("click",()=>doSummon(10));
 $("#exchange-points").addEventListener("click",exchangeGachaPoints);
+$("#gacha-featured-visual").innerHTML=portrait(character(GACHA_FEATURED_ID),"gacha-featured-portrait");
 
 $("#export-save").addEventListener("click",()=>exportGame(state));
 $("#import-save").addEventListener("click",()=>$("#import-file").click());

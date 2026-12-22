@@ -211,3 +211,21 @@ test("pickup summon rate and 200-point exchange target are explicit",()=>{
   assert.equal(chooseCharacter(pool,()=>0.22).id,"luna");
   assert.equal(chooseCharacter(pool,()=>0.24).id,"kael");
 });
+
+import {rollSummonBatch} from "../assets/js/progression.js";
+test("single summon returns one defined character with its rarity",()=>{
+  const result=rollSummonBatch(CHARACTERS,1,()=>0.01);
+  assert.equal(result.length,1);assert.equal(result[0].rarity,3);
+  assert.ok(CHARACTERS.some(c=>c.id===result[0].character.id));
+});
+test("ten summon guarantees the tenth result is at least two stars",()=>{
+  const values=Array.from({length:20},()=>.5);
+  let cursor=0;const result=rollSummonBatch(CHARACTERS,10,()=>values[cursor++]);
+  assert.equal(result.length,10);
+  assert.ok(result[9].rarity>=2);
+  assert.ok(result.slice(0,9).every(x=>x.rarity===1));
+});
+test("summon batch rejects unsupported counts and missing pools",()=>{
+  assert.throws(()=>rollSummonBatch(CHARACTERS,5),RangeError);
+  assert.throws(()=>rollSummonBatch([],1),/召喚対象/);
+});

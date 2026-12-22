@@ -658,3 +658,50 @@
 .rank-slots{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.rank-slot{display:grid;place-items:center;min-height:35px;border:1px dashed #d7c7ac;border-radius:8px;background:#fffaf0;color:#b7a58b;font-size:17px}.rank-slot.is-equipped{border-style:solid;border-color:#c9a66d;background:linear-gradient(145deg,#fff0c7,#f7df9e);color:#a87932;box-shadow:inset 0 0 0 1px #fff9}
 .character-growth-panel button{width:100%}
 @media(max-width:600px){.gacha-pity-panel{padding:10px;gap:7px}.gacha-pity-panel strong{font-size:16px}.gacha-pity-panel button{font-size:10px;padding:8px}.player-exp{font-size:7px}}
+
+/* Animated summon reveal, pickup hero art, and persistent local summon history. */
+.gacha-banner{isolation:isolate;min-height:250px}
+.gacha-featured-visual{position:absolute;z-index:0;right:4%;bottom:-24px;width:42%;height:94%;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;opacity:.94;filter:drop-shadow(0 8px 18px #30283b55)}
+.gacha-featured-portrait{width:100%;height:100%;max-width:245px;background:transparent!important;border:0!important;overflow:visible!important}
+.gacha-featured-portrait svg{height:100%;width:100%;object-fit:contain;transform:scale(1.2);transform-origin:bottom center}
+.gacha-copy{max-width:58%;text-shadow:0 1px 8px #35304755}
+.gacha-results-head{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:8px 0 4px}
+.gacha-results-head>div{display:grid;gap:2px}.gacha-results-head .eyebrow{font-size:8px;color:var(--rose-dark);letter-spacing:.15em}.gacha-results-head b{font:600 16px "Shippori Mincho"}
+.gacha-results-head button{font-size:9px;padding:8px 11px}
+.gacha-result-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;width:100%;perspective:1000px}
+.pull-result{position:relative;min-width:0;min-height:155px;padding:0;border-radius:10px;overflow:hidden;border:1px solid #e5d8c7;background:linear-gradient(145deg,#fffdf8,#f2e9dc);transform-style:preserve-3d;transition:transform .48s cubic-bezier(.2,.75,.25,1),opacity .35s,box-shadow .35s;box-shadow:0 3px 12px #54412a0b}
+.pull-result.is-concealed{background:linear-gradient(145deg,#a5a5bb,#6c718e);border-color:#e8d9ae;transform:rotateY(0deg) scale(.94)}
+.pull-card-back,.pull-card-front{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;backface-visibility:hidden;padding:8px 4px}
+.pull-card-back{color:#fff1c9;background:radial-gradient(circle at center,#b6a4c5,#6b6d8d 68%,#555b78)}
+.pull-card-back span{font-size:36px;text-shadow:0 0 20px #fff}.pull-card-back small{font-size:6px;letter-spacing:.12em;color:#fff9}
+.pull-card-front{opacity:1;transform:rotateY(0deg)}
+.pull-result.is-concealed .pull-card-front{opacity:0}
+.pull-result:not(.is-concealed){animation:pull-card-reveal .55s cubic-bezier(.16,.8,.25,1) both;box-shadow:0 6px 18px #58442b20}
+@keyframes pull-card-reveal{0%{transform:rotateY(90deg) scale(.86);opacity:.55}70%{transform:rotateY(-8deg) scale(1.035)}100%{transform:rotateY(0) scale(1);opacity:1}}
+.pull-card-front .portrait{width:58px;height:66px;flex:0 0 auto;border-radius:8px;background:#fff9}
+.pull-card-front>b{font-size:11px;color:var(--ink)}
+.pull-card-front>small{font-size:8px;color:var(--muted)}
+.pull-rarity-label{font-size:10px;letter-spacing:.08em;color:#9c7840;font-weight:800}
+.pull-rarity-3{border:1px solid #d7b16d;background:linear-gradient(145deg,#fff8df,#f4dfae)}
+.pull-rarity-3 .pull-rarity-label{color:#a66d1c}
+.pull-rarity-2{border-color:#c7b6d9;background:linear-gradient(145deg,#fffaff,#eee4f6)}
+.pull-rarity-1{background:linear-gradient(145deg,#fffefa,#eeeae2)}
+.pull-pickup-label{position:absolute;top:7px;right:5px;padding:3px 5px;border-radius:99px;background:#b58a52;color:white;font-size:7px;font-weight:800;letter-spacing:.06em}
+.gacha-history-panel{margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}
+.gacha-history-panel .section-heading{margin-bottom:10px}.gacha-history-panel .section-heading h2{font-size:17px}.gacha-history-panel .section-heading>small{font-size:9px;color:var(--muted)}
+.gacha-history-list{display:grid;gap:0;border-top:1px solid var(--line)}
+.gacha-history-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto auto;align-items:center;gap:9px;padding:10px 3px;border-bottom:1px solid var(--line)}
+.gacha-history-row>b{font-size:11px}.gacha-history-row>small{font-size:8px;color:var(--muted)}
+.gacha-history-row>em{font-size:7px;font-style:normal;font-weight:800;color:#a77c42;letter-spacing:.05em}
+.history-rarity{font-size:9px;font-weight:800;color:#8b7b69}.history-rarity.rarity-3{color:#b27a25}.history-rarity.rarity-2{color:#8c70a8}
+.gacha-history-empty{font-size:10px;color:var(--muted);text-align:center;padding:16px}
+@media(max-width:600px){
+ .gacha-banner{min-height:205px;padding:26px 6%}
+ .gacha-featured-visual{right:-3%;width:49%;height:92%}
+ .gacha-featured-portrait svg{transform:scale(1.25)}
+ .gacha-copy{max-width:65%}.gacha-copy h2{font-size:19px}.rate-note{font-size:8px}
+ .gacha-result-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .pull-result{min-height:145px}.pull-card-front .portrait{width:52px;height:58px}
+ .gacha-history-row{grid-template-columns:38px minmax(0,1fr) auto}.gacha-history-row>small{grid-column:2/-1;margin-top:-5px}
+}
+@media(prefers-reduced-motion:reduce){.pull-result,.pull-result:not(.is-concealed){animation:none!important;transition:none!important}}
