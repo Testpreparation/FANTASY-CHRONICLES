@@ -8,7 +8,7 @@ export const CHARACTERS = [
   {id:"rion",name:"リオン",title:"蒼穹の槍騎士",image:"./assets/images/characters/rion-portrait.webp",role:"アタッカー",rarity:1,element:"水",icon:"♢",tone:"blue",hp:1000,atk:140,def:100,skill:"スカイランス",skillText:"敵単体にダメージを与える。"}
 ];
 export const ENEMIES = [
-  {name:"草原のスライム",icon:"🟢",hp:280,atk:35},
-  {name:"迷い森のウルフ",icon:"🐺",hp:390,atk:48},
-  {name:"遺跡のガーディアン",icon:"🗿",hp:760,atk:65}
+  {id:"slime",name:"草原のスライム",icon:"🟢",hp:280,atk:35},
+  {id:"wolf",name:"迷い森のウルフ",icon:"🐺",hp:390,atk:48},
+  {id:"guardian",name:"遺跡のガーディアン",icon:"🗿",hp:760,atk:65}
 ];
