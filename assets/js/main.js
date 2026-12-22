@@ -336,13 +336,30 @@ function finishBattle(message,result=""){
   $("#auto-toggle").disabled=true;
   $("#retreat-button").textContent="冒険へ戻る";
 }
+function battleResultDialog(result){
+  if(result==="victory"){
+    showDialog(`<div class="battle-result battle-result-victory"><div class="result-emblem">✦</div><div class="eyebrow">QUEST COMPLETE</div><h2>クエストクリア</h2><p>仲間たちの力で、星降る草原を踏破した。</p><div class="result-rewards"><div><span>✧</span><b>100</b><small>星晶石</small></div><div><span>✦</span><b>50</b><small>EXP</small></div></div><p class="result-note">冒険の記録を保存しました。</p></div>`);
+  }else{
+    showDialog(`<div class="battle-result battle-result-defeat"><div class="result-emblem">◇</div><div class="eyebrow">RETREAT</div><h2>一度、態勢を立て直そう</h2><p>仲間たちは力を使い果たした。育成や編成を見直して、再び挑戦しよう。</p><div class="result-rewards result-no-reward"><div><span>♡</span><b>RETRY</b><small>再挑戦できます</small></div></div></div>`);
+  }
+}
+function showDefeatPose(){
+  $("#battle-allies .battle-figure").forEach((figure,index)=>{
+    figure.classList.add("is-defeated-result");
+    figure.style.setProperty("--defeat-delay",`${index*75}ms`);
+  });
+}
 function winBattle(){
   finishBattle("勝利！星の光が仲間を包み込む。","victory");
   showVictoryPose();
   state.wins++;state.gems+=100;state.exp+=50;state.rank=1+Math.floor(state.exp/200);state.cleared=true;persist();
-  setTimeout(()=>showDialog("<div class='eyebrow'>QUEST CLEAR</div><h2>クエストクリア！</h2><p>星降る草原を踏破しました。<br>報酬：星晶石 100個 ／ EXP 50</p>"),650);
+  setTimeout(()=>battleResultDialog("victory"),650);
 }
-function loseBattle(){finishBattle("仲間たちは力尽きてしまった……");showDialog("<div class='eyebrow'>BATTLE END</div><h2>撤退</h2><p>仲間を育てて、もう一度挑戦しよう。</p>");}
+function loseBattle(){
+  finishBattle("仲間たちは力尽きてしまった……","defeat");
+  showDefeatPose();
+  setTimeout(()=>battleResultDialog("defeat"),350);
+}
 $("#start-battle").addEventListener("click",()=>{if(state.party.length!==5){showDialog("<h2>編成を確認してください</h2><p>バトルには5人の仲間が必要です。</p>");return;}createBattle();});
 $("#battle-action").addEventListener("click",attack);
 $("#auto-toggle").addEventListener("click",()=>{auto=!auto;$("#auto-toggle").textContent=`AUTO：${auto?"ON":"OFF"}`;if(auto)startAuto();else stopAuto();});
