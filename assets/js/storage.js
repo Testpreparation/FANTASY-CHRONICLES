@@ -11,8 +11,18 @@ export function loadGame(){
     const raw=localStorage.getItem(KEY);
     if(!raw) return initialState();
     const saved=JSON.parse(raw);
-    if(saved.version!==1) return initialState();
-    return {...initialState(),...saved};
+    if(saved.version!==1 || !Array.isArray(saved.owned) || !Array.isArray(saved.party)) return initialState();
+    const validIds=new Set(CHARACTERS.map(c=>c.id));
+    if(!saved.owned.every(id=>validIds.has(id)) || !saved.party.every(id=>validIds.has(id))) return initialState();
+    if(saved.party.length!==5 || new Set(saved.party).size!==5) return initialState();
+    const merged={...initialState(),...saved};
+    merged.gems=Math.max(0,Math.floor(Number(merged.gems)||0));
+    merged.rank=Math.max(1,Math.floor(Number(merged.rank)||1));
+    merged.exp=Math.max(0,Math.floor(Number(merged.exp)||0));
+    merged.wins=Math.max(0,Math.floor(Number(merged.wins)||0));
+    merged.summons=Math.max(0,Math.floor(Number(merged.summons)||0));
+    merged.levels={...initialState().levels,...(saved.levels||{})};
+    return merged;
   } catch { return initialState(); }
 }
 export function saveGame(state){ localStorage.setItem(KEY,JSON.stringify(state)); }
@@ -26,5 +36,13 @@ export async function importGame(file){
   if(parsed.version!==1||!Array.isArray(parsed.owned)||!Array.isArray(parsed.party)) throw new Error("このバックアップファイルには対応していません。");
   const validIds=new Set(CHARACTERS.map(c=>c.id));
   if(!parsed.owned.every(id=>validIds.has(id))||!parsed.party.every(id=>validIds.has(id))) throw new Error("キャラクターデータが正しくありません。");
-  return {...initialState(),...parsed};
+  if(parsed.party.length!==5||new Set(parsed.party).size!==5||!parsed.party.every(id=>parsed.owned.includes(id))) throw new Error("パーティー編成が正しくありません。");
+  const merged={...initialState(),...parsed};
+  merged.gems=Math.max(0,Math.floor(Number(merged.gems)||0));
+  merged.rank=Math.max(1,Math.floor(Number(merged.rank)||1));
+  merged.exp=Math.max(0,Math.floor(Number(merged.exp)||0));
+  merged.wins=Math.max(0,Math.floor(Number(merged.wins)||0));
+  merged.summons=Math.max(0,Math.floor(Number(merged.summons)||0));
+  merged.levels={...initialState().levels,...(parsed.levels||{})};
+  return merged;
 }
