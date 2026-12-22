@@ -1,5 +1,6 @@
 import { CHARACTERS, ENEMIES } from "./data.js";
 import { renderCharacterArt } from "./character-art.js";
+import { renderEnemyArt } from "./enemy-art.js";
 import { loadGame, saveGame, exportGame, importGame } from "./storage.js";
 let state=loadGame();
 let battle=null;
@@ -94,7 +95,7 @@ function nextWave(){
 }
 function renderBattle(){
   if(!battle)return;
-  $("#enemy-line").innerHTML=battle.enemies.map(e=>`<div class="enemy" title="${e.name}"><span>${e.icon}</span><small style="display:block;font-size:9px;color:#fff">${Math.max(0,e.hp)} / ${e.max}</small></div>`).join("");
+  $("#enemy-line").innerHTML=battle.enemies.map(e=>`<div class="enemy enemy-${e.id}" title="${e.name}"><div class="enemy-visual">${renderEnemyArt(e)}</div><b class="enemy-name">${e.name}</b><div class="enemy-hp"><i style="width:${Math.max(0,e.hp/e.max*100)}%"></i></div><small class="enemy-hp-value">${Math.max(0,e.hp)} / ${e.max}</small></div>`).join("");
   $("#battle-party").innerHTML=battle.party.map(p=>{const c=character(p.id);return `<button class="battle-unit ${p.gauge>=100?"skill-ready":""}" data-skill="${p.id}" title="${p.gauge>=100?"タップしてスキル発動":"スキルゲージ"}">${portrait(c)}<b>${c.name}</b><div class="hp-bar"><i style="width:${Math.max(0,p.hp/p.max*100)}%"></i></div><div class="skill-bar"><i style="width:${p.gauge}%"></i></div><small class="skill-label">${p.gauge>=100?"SKILL READY":"SKILL"}</small></button>`;}).join("");
 }
 function attack(){
