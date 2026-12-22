@@ -17,6 +17,8 @@ function renderStatus(){
 }
 function portrait(c,size=""){return `<div class="portrait ${c.tone||""} ${size}" data-character-art="${c.id}">${renderCharacterArt(c)}</div>`;}
 function renderHome(){
+  const featured=character(state.party[0]||"luna");
+  $("#home-featured-character").innerHTML=featured?renderCharacterArt(featured):"";
   $("#home-party").innerHTML=state.party.map(id=>character(id)).filter(Boolean).map(c=>`<div class="party-card">${portrait(c)}<b>${c.name}</b><small>★ ${c.rarity} · ${c.role}</small></div>`).join("");
 }
 function renderCharacters(){
