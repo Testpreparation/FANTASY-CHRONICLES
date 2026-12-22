@@ -206,8 +206,8 @@ test("old version-one saves receive compatible six-star, rank and pity defaults"
 
 import {GACHA_FEATURED_ID,GACHA_FEATURED_RATE,chooseCharacter} from "../assets/js/progression.js";
 test("pickup summon rate and 200-point exchange target are explicit",()=>{
-  assert.equal(GACHA_FEATURED_ID,"luna");assert.equal(GACHA_FEATURED_RATE,.014);
+  assert.equal(GACHA_FEATURED_ID,"luna");assert.equal(GACHA_FEATURED_RATE,.007);
   const pool=[{id:"luna"},{id:"kael"}];
-  assert.equal(chooseCharacter(pool,()=>0.46).id,"luna");
-  assert.equal(chooseCharacter(pool,()=>0.47).id,"kael");
+  assert.equal(chooseCharacter(pool,()=>0.22).id,"luna");
+  assert.equal(chooseCharacter(pool,()=>0.24).id,"kael");
 });
