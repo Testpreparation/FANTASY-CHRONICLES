@@ -16,6 +16,8 @@ let characterElementFilter="all";
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
 const character=id=>CHARACTERS.find(c=>c.id===id);
+const characterRank=id=>state.characterRanks?.[id]?.rank||1;
+const characterStat=(c,level,stat)=>{const rank=characterRank(c.id),stars=state.characterStars?.[c.id]||c.rarity;const base=c[stat]||0;const levelGrowth=stat==="hp"?35:stat==="atk"?8:5;const rankGrowth=stat==="hp"?40:stat==="atk"?3:2;const starRate=stat==="hp"?.04:stat==="atk"?.05:.035;return Math.round((base+Math.max(0,level-1)*levelGrowth+Math.max(0,rank-1)*rankGrowth)*(1+Math.max(0,stars-1)*starRate));};
 const owned=()=>state.owned.map(character).filter(Boolean);
 function persist(){saveGame(state);renderStatus();}
 function renderStatus(){
@@ -48,7 +50,7 @@ function renderHome(){
   if(featuredIndex>=party.length)featuredIndex=0;
   const featured=party[featuredIndex]||character("luna");
   $("#home-featured-character").innerHTML=featured?`<div class="home-featured-art" data-home-react>${renderCharacterArt(featured)}</div><div class="home-featured-caption"><b>${featured.name}</b><small>${featured.title}</small></div><div class="home-featured-controls"><button type="button" data-home-character="prev" aria-label="前のキャラクター">‹</button><span>${party.length?featuredIndex+1:1} / ${Math.max(party.length,1)}</span><button type="button" data-home-character="next" aria-label="次のキャラクター">›</button></div>`:"";
-  $("#home-party").innerHTML=party.map(c=>`<div class="party-card">${portrait(c)}<b>${c.name}</b><small>★ ${c.rarity} · ${c.role}</small></div>`).join("");
+  $("#home-party").innerHTML=party.map(c=>`<div class="party-card">${portrait(c)}<b>${c.name}</b><small>★ ${state.characterStars[c.id]||c.rarity} · ${c.role}</small></div>`).join("");
 }
 $("#home-featured-character").addEventListener("click",e=>{
   const control=e.target.closest("[data-home-character]");
@@ -67,7 +69,7 @@ function renderCharacters(){
     filters.innerHTML=[`<button type="button" class="element-filter ${characterElementFilter==="all"?"is-selected":""}" data-element-filter="all" aria-pressed="${characterElementFilter==="all"}">すべて</button>`,...ELEMENTS.map(element=>{const info=ELEMENT_INFO[element];return `<button type="button" class="element-filter ${characterElementFilter===element?"is-selected":""}" data-element-filter="${element}" aria-pressed="${characterElementFilter===element}"><span aria-hidden="true">${info.symbol}</span>${element}</button>`;})].join("");
   }
   const characters=owned().filter(c=>characterElementFilter==="all"||c.element===characterElementFilter);
-  $("#character-grid").innerHTML=characters.map(c=>`<article class="character-card">${portrait(c)}<div class="rarity">${"★".repeat(c.rarity)}${"☆".repeat(3-c.rarity)}</div><h3>${c.name}</h3><div class="character-card-meta">${elementBadge(c.element)}<span>${c.role}</span></div><p>${c.title}</p><small class="party-state">${state.party.includes(c.id)?"編成中":"待機中"}</small><button class="secondary-button" data-character="${c.id}">詳細を見る</button></article>`).join("");
+  $("#character-grid").innerHTML=characters.map(c=>`<article class="character-card">${portrait(c)}<div class="rarity">${"★".repeat(state.characterStars[c.id]||c.rarity)}${"☆".repeat(MAX_CHARACTER_STARS-(state.characterStars[c.id]||c.rarity))}</div><h3>${c.name}</h3><div class="character-card-meta">${elementBadge(c.element)}<span>${c.role}</span></div><p>${c.title}</p><small class="party-state">${state.party.includes(c.id)?"編成中":"待機中"}</small><button class="secondary-button" data-character="${c.id}">詳細を見る</button></article>`).join("");
   if(!characters.length)$("#character-grid").innerHTML=`<p class="empty-collection">この属性の仲間はまだいません。</p>`;
 }
 $("#character-element-filters")?.addEventListener("click",e=>{
@@ -115,7 +117,7 @@ function showCharacter(id){
   const rankMax=rankProgress.rank>=MAX_CHARACTER_RANK;
   const canLevel=level<state.rank;
   const rankSlots=Array.from({length:EQUIPMENT_SLOTS},(_,i)=>'<span class="rank-slot '+(i<rankProgress.equipped?'is-equipped':'')+'">'+(i<rankProgress.equipped?'✦':'◇')+'</span>').join("");
-  showDialog(`<div class="eyebrow">CHARACTER PROFILE</div>${portrait(c,"portrait-large")}<h2>${c.name}</h2><p>${c.title}<br>${elementBadge(c.element)} ／ 役割：${c.role}<br>レベル：${level} ／ プレイヤーランク上限：${state.rank}<br>HP ${c.hp+level*35} · ATK ${c.atk+level*8} · DEF ${c.def+level*5}</p>
+  showDialog(`<div class="eyebrow">CHARACTER PROFILE</div>${portrait(c,"portrait-large")}<h2>${c.name}</h2><p>${c.title}<br>${elementBadge(c.element)} ／ 役割：${c.role}<br>レベル：${level} ／ プレイヤーランク上限：${state.rank}<br>HP ${characterStat(c,level,"hp")} · ATK ${characterStat(c,level,"atk")} · DEF ${characterStat(c,level,"def")}</p>
   <section class="character-growth-panel"><b>才能開花</b><div class="growth-stars">${"★".repeat(stars)}${"☆".repeat(MAX_CHARACTER_STARS-stars)}</div><small>現在 ★${stars} ／ 最大 ★6 · 専用メモリー ${shards}個</small><button class="secondary-button" id="star-up" ${!starCost||shards<starCost?"disabled":""}>才能開花（必要 ${starCost??"—"}個）</button></section>
   <section class="character-growth-panel"><b>装備・ランク</b><strong>RANK ${rankProgress.rank} / ${MAX_CHARACTER_RANK}</strong><div class="rank-slots">${rankSlots}</div><small>装備枠 ${rankProgress.equipped}/${EQUIPMENT_SLOTS} · 装備素材 ${state.resources.rankMaterials}個（次の装備：${rankCost}個）</small><button class="secondary-button" id="rank-equip" ${rankMax||state.resources.rankMaterials<rankCost?"disabled":""}>装備を集める・装着する</button></section>
   <p><b>${c.skill} · スキルLv.${skillLevel}</b><br>${c.skillText}</p><div class="upgrade-cost skill-upgrade-cost"><b>スキル強化（最大Lv.5）</b><span>🪙 ${skillCost.gold.toLocaleString("ja-JP")} ゴールド</span><span>✦ スキル素材 × ${skillCost.skillMaterials}</span><button class="secondary-button" id="skill-up" ${skillLevel>=5?"disabled":""}>スキルを強化</button></div>${inParty?'<p class="party-state">現在パーティーに編成中</p>':'<button class="secondary-button" id="party-edit">パーティーに編成</button>'}<div class="upgrade-cost"><b>次のレベルに必要な素材</b><span>🪙 ${cost.gold.toLocaleString("ja-JP")} ゴールド</span><span>📘 経験の書 × ${cost.expBooks}</span><span>${ELEMENT_INFO[c.element].symbol} ${c.element}属性結晶 × ${cost.elementCrystals}</span><small>キャラクターレベルはプレイヤーランク（現在 ${state.rank}）まで上げられます。</small></div><button class="secondary-button" id="level-up" ${!canLevel?"disabled":""}>${canLevel?"レベルアップ":"プレイヤーランクを上げると解放"}</button>`);
@@ -154,7 +156,7 @@ function createBattle(){
     party:state.party.map(id=>{
       const c=character(id);
       const level=state.levels[id]||1;
-      const max=c.hp+(level-1)*35;
+      const max=characterStat(c,level,"hp");
       return {id,hp:max,max,gauge:0,poison:null};
     })
   };
@@ -323,7 +325,7 @@ function attack(){
       battle.nextActionAt[p.id]=now+1650/battleSpeed;
       const target=battle.enemies.find(e=>e.hp>0);if(!target)break;
       const c=character(p.id),level=state.levels[p.id]||1;
-      const damage=calculateElementalDamage(c.atk+(level-1)*8,c.element,target.element);
+      const damage=calculateElementalDamage(characterStat(c,level,"atk"),c.element,target.element);
       p.gauge=Math.min(100,p.gauge+18);target.hp=Math.max(0,target.hp-damage);
       const figure=$('[data-battle-figure="'+p.id+'"]'),unit=$('[data-skill="'+p.id+'"]');
       battleProjectile(p.id,"attack",target.instance);
@@ -359,7 +361,7 @@ function attack(){
         targets.forEach(p=>{
           const c=character(p.id),level=state.levels[p.id]||1;
           const multiplier=windup.pattern.multiplier;
-          const damage=calculateIncomingDamage(active.atk,c.def+(level-1)*5,multiplier,battle.partyDefenseTurns>0?battle.partyDefenseRate:1);
+          const damage=calculateIncomingDamage(active.atk,characterStat(c,level,"def"),multiplier,battle.partyDefenseTurns>0?battle.partyDefenseRate:1);
           p.hp=Math.max(0,p.hp-damage);
           if(windup.pattern.poison&&p.hp>0)p.poison={turns:2,damage:Math.max(8,Math.round(p.max*.035))};
           enemyAttackMotion(p.id,active.id,bossSkill,active.instance);
@@ -454,7 +456,7 @@ function useSkill(id){
     battle.partyDefenseRate=Math.min(battle.partyDefenseRate||1,Math.max(.6,.78-.025*(skillLevel-1)));
   }else if(battle.enemies[0]){
     skillTarget=battle.enemies[0];
-    skillDamage=calculateElementalDamage(c.atk*(2.8+.35*(skillLevel-1)),c.element,skillTarget.element);
+    skillDamage=calculateElementalDamage(characterStat(c,state.levels[id]||1,"atk")*(2.8+.35*(skillLevel-1)),c.element,skillTarget.element);
     skillTarget.hp-=skillDamage;
     updateBossPhase(skillTarget);
   }
@@ -508,7 +510,7 @@ function finishBattle(message,result=""){
 }
 function battleResultDialog(result){
   if(result==="victory"){
-    showDialog(`<div class="battle-result battle-result-victory"><div class="result-emblem">✦</div><div class="eyebrow">QUEST COMPLETE</div><h2>クエストクリア</h2><p>仲間たちの力で、星降る草原を踏破した。</p><div class="result-rewards"><div><span>✧</span><b>100</b><small>星晶石</small></div><div><span>🪙</span><b>300</b><small>ゴールド</small></div><div><span>📘</span><b>2</b><small>経験の書</small></div><div><span>✦</span><b>1</b><small>スキル素材</small></div>${[...new Set(battle.rewardElements)].map(element=>`<div><span>${ELEMENT_INFO[element].symbol}</span><b>1</b><small>${element}結晶</small></div>`).join("")}<div><span>✦</span><b>50</b><small>EXP</small></div></div><p class="result-note">冒険の記録を保存しました。</p></div>`);
+    showDialog(`<div class="battle-result battle-result-victory"><div class="result-emblem">✦</div><div class="eyebrow">QUEST COMPLETE</div><h2>クエストクリア</h2><p>仲間たちの力で、星降る草原を踏破した。</p><div class="result-rewards"><div><span>✧</span><b>100</b><small>星晶石</small></div><div><span>🪙</span><b>300</b><small>ゴールド</small></div><div><span>📘</span><b>2</b><small>経験の書</small></div><div><span>✦</span><b>1</b><small>スキル素材</small></div>${[...new Set(battle.rewardElements)].map(element=>`<div><span>${ELEMENT_INFO[element].symbol}</span><b>1</b><small>${element}結晶</small></div>`).join("")}<div><span>⚒</span><b>6</b><small>装備素材</small></div><div><span>✦</span><b>50</b><small>EXP</small></div></div><p class="result-note">冒険の記録を保存しました。</p></div>`);
   }else{
     showDialog(`<div class="battle-result battle-result-defeat"><div class="result-emblem">◇</div><div class="eyebrow">RETREAT</div><h2>一度、態勢を立て直そう</h2><p>仲間たちは力を使い果たした。育成や編成を見直して、再び挑戦しよう。</p><div class="result-rewards result-no-reward"><div><span>♡</span><b>RETRY</b><small>再挑戦できます</small></div></div></div>`);
   }
