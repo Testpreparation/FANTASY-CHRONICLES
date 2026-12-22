@@ -48,7 +48,9 @@ function editParty(id){
 }
 function showCharacter(id){
   const c=character(id);const level=state.levels[id]||1;
-  const inParty=state.party.includes(id);\n  showDialog(`<div class="eyebrow">CHARACTER PROFILE</div>${portrait(c)}<h2>${c.name}</h2><p>${c.title}<br>属性：${c.element} ／ 役割：${c.role}<br>レベル：${level}<br>HP ${c.hp+level*35} · ATK ${c.atk+level*8} · DEF ${c.def+level*5}</p><p><b>${c.skill}</b><br>${c.skillText}</p>${inParty?"<p class=\"party-state\">現在パーティーに編成中</p>":"<button class=\"secondary-button\" id=\"party-edit\">パーティーに編成</button>"}<button class="secondary-button" id="level-up">レベルアップ（◆ 100）</button>`);\n  if(!inParty)$("#party-edit").addEventListener("click",()=>editParty(id));
+  const inParty=state.party.includes(id);
+  showDialog(`<div class="eyebrow">CHARACTER PROFILE</div>${portrait(c)}<h2>${c.name}</h2><p>${c.title}<br>属性：${c.element} ／ 役割：${c.role}<br>レベル：${level}<br>HP ${c.hp+level*35} · ATK ${c.atk+level*8} · DEF ${c.def+level*5}</p><p><b>${c.skill}</b><br>${c.skillText}</p>${inParty?"<p class=\"party-state\">現在パーティーに編成中</p>":"<button class=\"secondary-button\" id=\"party-edit\">パーティーに編成</button>"}<button class="secondary-button" id="level-up">レベルアップ（◆ 100）</button>`);
+  if(!inParty)$("#party-edit").addEventListener("click",()=>editParty(id));
   $("#level-up").addEventListener("click",()=>{if(state.gems<100){$("#dialog-content").insertAdjacentHTML("beforeend","<p>星晶石が足りません。</p>");return;}state.gems-=100;state.levels[id]=(state.levels[id]||1)+1;persist();showCharacter(id);});
 }
 function createBattle(){
