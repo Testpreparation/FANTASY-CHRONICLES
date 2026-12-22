@@ -102,7 +102,7 @@ function renderBattle(){
   if(!battle)return;
   $("#enemy-line").innerHTML=battle.enemies.map(e=>`<div class="enemy enemy-${e.id}" title="${e.name}"><div class="enemy-visual ${e.enraged?"is-enraged":""}">${renderEnemyArt(e)}</div><b class="enemy-name">${e.name}</b><div class="enemy-hp"><i style="width:${Math.max(0,e.hp/e.max*100)}%"></i></div><small class="enemy-hp-value">${Math.max(0,e.hp)} / ${e.max}</small></div>`).join("");
   $("#battle-allies").innerHTML=battle.party.map((p,index)=>{const c=character(p.id);return `<div class="battle-figure figure-${p.id} ${p.hp<=0?"is-down":""}" data-battle-figure="${p.id}" style="--figure-order:${index}" aria-label="${c.name}"><div class="battle-figure-art">${renderCharacterArt(c)}</div><span class="battle-figure-name">${c.name}</span></div>`;}).join("");
-  $("#battle-party").innerHTML=battle.party.map(p=>{const c=character(p.id);return `<button class="battle-unit ${p.gauge>=100?"skill-ready":""}" data-skill="${p.id}" title="${p.gauge>=100?"タップしてスキル発動":"スキルゲージ"}">${portrait(c)}<b>${c.name}</b><div class="hp-bar"><i style="width:${Math.max(0,p.hp/p.max*100)}%"></i></div><div class="skill-bar"><i style="width:${p.gauge}%"></i></div><small class="skill-label">${p.gauge>=100?"SKILL READY":"SKILL"}</small></button>`;}).join("");
+  $("#battle-party").innerHTML=battle.party.map(p=>{const c=character(p.id);return `<button class="battle-unit ${p.gauge>=100?"skill-ready":""}" data-skill="${p.id}" title="${p.gauge>=100?"タップしてスキル発動":"スキルゲージ"}">${portrait(c)}<b>${c.name}</b><div class="hp-bar"><i style="width:${Math.max(0,p.hp/p.max*100)}%"></i></div><div class="skill-bar"><i style="width:${p.gauge}%"></i></div><small class="skill-label">${p.gauge>=100?"SKILL READY":"SKILL"}</small>${p.poison?.turns>0?'<small class="status-label poison">POISON · '+p.poison.turns+'</small>':''}</button>`;}).join("");
 }
 function battleFloat(target,text,type="damage"){
   if(!target)return;
@@ -199,6 +199,20 @@ function battleBanner(text,type="skill"){
 }
 function attack(){
   if(!battle||battle.finished)return;
+  const poisonTicks=[];
+  battle.party.forEach(p=>{
+    if(p.hp<=0||!p.poison?.turns)return;
+    const damage=Math.min(p.hp,p.poison.damage);
+    p.hp=Math.max(0,p.hp-damage);
+    p.poison.turns--;
+    if(p.poison.turns<=0)p.poison=null;
+    poisonTicks.push({id:p.id,damage});
+  });
+  if(battle.party.every(p=>p.hp<=0)){
+    renderBattle();
+    poisonTicks.forEach(t=>{const unit=$(`[data-skill="${t.id}"]`);if(unit)battleFloat(unit,"-"+t.damage,"received");});
+    loseBattle();return;
+  }
   const alive=battle.party.filter(p=>p.hp>0);
   if(!alive.length){loseBattle();return;}
   const target=battle.enemies[0];
@@ -234,7 +248,10 @@ function attack(){
     targets.forEach(p=>{
       const damage=Math.round(counterEnemy.atk*multiplier);
       p.hp=Math.max(0,p.hp-damage);
-      incoming.push({id:p.id,damage,enemyId:counterEnemy.id,bossSkill});
+      if(counterEnemy.id==="slime"&&p.hp>0){
+        p.poison={turns:2,damage:Math.max(8,Math.round(p.max*.04))};
+      }
+      incoming.push({id:p.id,damage,enemyId:counterEnemy.id,bossSkill,poisoned:counterEnemy.id==="slime"&&p.hp>0});
     });
   }
   battle.turn++;
@@ -259,10 +276,11 @@ function attack(){
   }
   if(incoming.length){
     const enemyId=incoming[0].enemyId;
-    const label=incoming[0].bossSkill?"GUARDIAN · EARTHQUAKE":enemyId==="slime"?"SLIME · ACID SPLASH":enemyId==="wolf"?"WOLF · CLAW RUSH":"GUARDIAN · STONE STRIKE";
+    const label=incoming[0].bossSkill?"GUARDIAN · EARTHQUAKE":enemyId==="slime"?"SLIME · POISON MIST":enemyId==="wolf"?"WOLF · CLAW RUSH":"GUARDIAN · STONE STRIKE";
     battleBanner(label,incoming[0].bossSkill?"boss":"enemy-attack");
   }
   if(incoming.length)enemyTelegraph(incoming[0].enemyId,incoming[0].bossSkill);
+  poisonTicks.forEach(t=>{const unit=$(`[data-skill="${t.id}"]`);if(unit)battleFloat(unit,"-"+t.damage,"received");const figure=$(`[data-battle-figure="${t.id}"]`);if(figure)battleFloat(figure,"-"+t.damage,"received");});
   incoming.forEach(hit=>{
     setTimeout(()=>enemyAttackMotion(hit.id,hit.enemyId,hit.bossSkill),300);
     const unit=$(`[data-skill="${hit.id}"]`);
