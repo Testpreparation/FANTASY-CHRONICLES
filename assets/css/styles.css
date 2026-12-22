@@ -365,3 +365,21 @@
 @keyframes telegraph-guardian{0%,100%{transform:translateY(0) scale(1)}32%{transform:translateY(5px) scale(.94,1.08);filter:brightness(1.25)}72%{transform:translateY(-5px) scale(1.08);filter:brightness(1.7)}}
 @keyframes boss-telegraph-ring{0%{opacity:0;transform:scale(.65)}35%{opacity:1}100%{opacity:0;transform:scale(1.18)}}
 @media(prefers-reduced-motion:reduce){.enemy-visual.is-telegraph .enemy-art,.enemy-visual.is-boss-telegraph:after{animation:none!important}.enemy-visual.is-boss-telegraph:after{opacity:.65}}
+
+
+/* Individual attack gestures for every playable character */
+.battle-figure.is-attacking.figure-kael{animation-name:attack-kael}
+.battle-figure.is-attacking.figure-sylph{animation-name:attack-sylph}
+.battle-figure.is-attacking.figure-mira{animation-name:attack-mira}
+.battle-figure.is-attacking.figure-noct{animation-name:attack-noct}
+.battle-figure.is-attacking.figure-rion{animation-name:attack-rion}
+.battle-figure.is-attacking.figure-luna{animation-name:attack-luna}
+.battle-figure.is-attacking.figure-aria{animation-name:attack-aria}
+@keyframes attack-kael{0%,100%{transform:translate(0,0) rotate(0) scale(1)}28%{transform:translate(5px,-8px) rotate(-5deg) scale(1.06)}58%{transform:translate(25px,-5px) rotate(9deg) scale(1.1)}78%{transform:translate(8px,0) rotate(-3deg)}}
+@keyframes attack-sylph{0%,100%{transform:translate(0,0)}25%{transform:translate(-5px,-8px) scale(.98,1.04)}55%{transform:translate(13px,-4px) rotate(-4deg) scale(1.04)}78%{transform:translate(0,0)}}
+@keyframes attack-mira{0%,100%{transform:translate(0,0) scale(1)}32%{transform:translate(0,-12px) scale(1.08)}62%{transform:translate(10px,-5px) scale(1.05)}82%{transform:translate(0,0) scale(1)}}
+@keyframes attack-noct{0%,100%{transform:translate(0,0) rotate(0)}30%{transform:translate(7px,-3px) rotate(5deg) scale(1.04)}62%{transform:translate(18px,0) rotate(-4deg)}82%{transform:translate(0,0)}}
+@keyframes attack-rion{0%,100%{transform:translate(0,0) rotate(0)}24%{transform:translate(-4px,-10px) rotate(-7deg)}56%{transform:translate(27px,-8px) rotate(8deg) scale(1.08)}78%{transform:translate(5px,0) rotate(-2deg)}}
+@keyframes attack-luna{0%,100%{transform:translate(0,0) scale(1)}30%{transform:translate(0,-13px) scale(1.06)}58%{transform:translate(17px,-7px) scale(1.1)}82%{transform:translate(0,0) scale(1)}}
+@keyframes attack-aria{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-3px,-9px) rotate(-4deg)}56%{transform:translate(12px,-14px) rotate(5deg) scale(1.07)}82%{transform:translate(0,0) rotate(0)}}
+@media(prefers-reduced-motion:reduce){.battle-figure.is-attacking.figure-kael,.battle-figure.is-attacking.figure-sylph,.battle-figure.is-attacking.figure-mira,.battle-figure.is-attacking.figure-noct,.battle-figure.is-attacking.figure-rion,.battle-figure.is-attacking.figure-luna,.battle-figure.is-attacking.figure-aria{animation:none!important}}
