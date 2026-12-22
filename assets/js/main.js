@@ -92,6 +92,11 @@ function nextWave(){
   $("#wave-label").textContent=`WAVE ${battle.wave+1} / 3`;
   $("#battle-message").textContent=`${base.name}が立ちはだかった！`;
   renderBattle();
+  if(battle.wave===2){
+    const boss=$(".enemy-visual");
+    if(boss)battlePulse(boss,"is-boss-entry");
+    battleBanner("BOSS BATTLE","boss");
+  }
 }
 function renderBattle(){
   if(!battle)return;
@@ -126,6 +131,18 @@ function battleProjectile(id,kind="attack"){
   effect.style.setProperty("--dx",`${tx-sx}px`);effect.style.setProperty("--dy",`${ty-sy}px`);
   effect.setAttribute("aria-hidden","true");field.appendChild(effect);
   setTimeout(()=>effect.remove(),kind==="skill"?900:650);
+}
+function battleSkillCutin(c){
+  const field=$(".battle-field");
+  if(!field||!c)return;
+  field.querySelector(".battle-skill-cutin")?.remove();
+  const cutin=document.createElement("div");
+  cutin.className=`battle-skill-cutin skill-${c.id} element-${c.element}`;
+  cutin.innerHTML=`<div class="cutin-art">${renderCharacterArt(c)}</div><div class="cutin-copy"><small>CHARACTER SKILL</small><b>${c.name}</b><strong>${c.skill}</strong></div><i class="cutin-flare" aria-hidden="true"></i>`;
+  cutin.setAttribute("role","status");
+  cutin.setAttribute("aria-label",`${c.name}のスキル ${c.skill}`);
+  field.appendChild(cutin);
+  setTimeout(()=>cutin.remove(),1120);
 }
 function battleBanner(text,type="skill"){
   const field=$(".battle-field");
@@ -189,6 +206,7 @@ function useSkill(id){
   if(!p||p.gauge<100||p.hp<=0)return;
   const c=character(id);
   p.gauge=0;
+  battleSkillCutin(c);
   const healed=[];
   let skillDamage=0;
   if(c.role==="ヒーラー"){
