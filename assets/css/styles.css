@@ -69,3 +69,26 @@
 .home-featured-character .art-hair-back,.home-featured-character .art-hair-front{animation-duration:5s}
 @media(max-width:600px){.home-featured-character{right:0;width:51%;height:84%;bottom:0;opacity:.96}.home-hero:before{background:linear-gradient(90deg,#e9d9d3f5 0%,#e9d9d3ed 43%,#e9d9d300 100%)}}
 @media(prefers-reduced-motion:reduce){.home-featured-character *{animation:none!important}}
+
+/* Home companion carousel and touch reaction */
+.home-featured-character{display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.home-featured-art{position:relative;width:100%;height:calc(100% - 48px);display:flex;align-items:flex-end;justify-content:center;cursor:pointer;transform-origin:50% 100%}
+.home-featured-art .character-art{width:100%;height:100%;overflow:visible;object-fit:contain;filter:drop-shadow(0 8px 9px #594d6230)}
+.home-featured-art.is-reacting{animation:companion-react .62s cubic-bezier(.2,.8,.2,1)}
+.home-featured-art.is-reacting .art-glimmer{animation:react-glimmer .62s ease-out}
+.home-featured-caption{position:absolute;right:0;bottom:43px;display:flex;flex-direction:column;align-items:flex-end;color:#fff;text-shadow:0 1px 8px #51475b;font-family:"Shippori Mincho",serif}
+.home-featured-caption b{font-size:15px;letter-spacing:.12em}
+.home-featured-caption small{font:9px "Noto Sans JP";letter-spacing:.08em}
+.home-featured-controls{position:absolute;right:0;bottom:7px;display:flex;align-items:center;gap:9px;color:#fff;font-size:9px;text-shadow:0 1px 5px #51475b}
+.home-featured-controls button{width:28px;height:28px;border:1px solid #ffffffa8;border-radius:50%;background:#fff3;color:#fff;font-size:22px;line-height:1;cursor:pointer;backdrop-filter:blur(5px)}
+.home-featured-controls button:active{background:#ffffff70;transform:scale(.94)}
+@keyframes companion-react{0%,100%{transform:translateY(0) rotate(0)}28%{transform:translateY(-8px) rotate(-2deg)}58%{transform:translateY(0) rotate(1.5deg)}}
+@keyframes react-glimmer{0%{opacity:.2;transform:scale(.7)}45%{opacity:1;transform:scale(1.35)}100%{opacity:.35;transform:scale(1)}}
+@media(max-width:600px){
+ .home-featured-art{height:calc(100% - 42px)}
+ .home-featured-caption{bottom:40px;right:3px}
+ .home-featured-caption b{font-size:12px}
+ .home-featured-controls{bottom:5px;gap:6px}
+ .home-featured-controls button{width:25px;height:25px}
+}
+@media(prefers-reduced-motion:reduce){.home-featured-art.is-reacting{animation:none}}
