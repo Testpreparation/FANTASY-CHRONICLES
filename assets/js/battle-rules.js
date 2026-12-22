@@ -29,6 +29,17 @@ export function calculateIncomingDamage(enemyAttack,characterDefense,enemyMultip
   const guard=Math.min(1,Math.max(.1,Number(partyDefenseRate)||1));
   return Math.max(1,Math.round(Math.max(1,attack-defense)*guard));
 }
+export function getBossPhase(hp,maxHp){
+  const ratio=maxHp>0?Math.max(0,hp)/maxHp:1;
+  return ratio<=.5?2:1;
+}
+export function getEnemyAttackPattern(enemyId,turn=0,hpRatio=1){
+  if(enemyId==="slime")return {name:"POISON SPIT",multiplier:.88,targetMode:"single",poison:true,bossSkill:false,interval:2600,phase:1};
+  if(enemyId==="wolf")return {name:"PACK POUNCE",multiplier:.8,targetMode:"pair",poison:false,bossSkill:false,interval:2200,phase:1};
+  const phase=hpRatio<=.5?2:1;
+  const bossSkill=phase===2?turn%2===1:turn%3===2;
+  return {name:phase===2?(bossSkill?"ASTRAL CATACLYSM":"RIFT SLASH"):(bossSkill?"STARFALL":"RUIN SLASH"),multiplier:phase===2?(bossSkill?1.8:1.3):(bossSkill?1.55:1.15),targetMode:bossSkill?"all":"pair",poison:false,bossSkill,interval:phase===2?2100:3100,phase};
+}
 export function selectEnemyTargets(enemyId,standingIndexes,turn,bossSkill=false){
   if(!Array.isArray(standingIndexes)||standingIndexes.length===0)return [];
   const offset=Math.floor(Math.max(0,turn)/2)%standingIndexes.length;

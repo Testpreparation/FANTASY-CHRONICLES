@@ -1,7 +1,7 @@
 import { CHARACTERS, ENEMIES } from "./data.js";
 import { renderCharacterArt } from "./character-art.js";
 import { renderEnemyArt } from "./enemy-art.js";
-import { ELEMENTS, ELEMENT_INFO, calculateElementalDamage, getElementMultiplier, getAdvantageElement, calculateIncomingDamage, selectEnemyTargets, tickPoison, tickBurn } from "./battle-rules.js";
+import { ELEMENTS, ELEMENT_INFO, calculateElementalDamage, getElementMultiplier, getAdvantageElement, calculateIncomingDamage, selectEnemyTargets, tickPoison, tickBurn, getEnemyAttackPattern, getBossPhase } from "./battle-rules.js";
 import { loadGame, saveGame, exportGame, importGame } from "./storage.js";
 import { ELEMENT_MATERIALS, getLevelUpCost, spendLevelUpResources, getSkillUpgradeCost, spendSkillUpgradeResources, grantQuestRewards } from "./economy.js";
 let state=loadGame();
@@ -159,10 +159,10 @@ function nextWave(){
   if(battle.wave===2){const boss=$(".enemy-guardian .enemy-visual");if(boss)battlePulse(boss,"is-boss-entry");battleBanner("BOSS APPROACHING","boss");}
   else battleBanner("WAVE "+(battle.wave+1)+" · ENEMY APPROACH","enemy-attack");
 }
-function renderBattle(){
+function updateBossPhase(enemy){\n  if(enemy.id!=="guardian")return false;\n  const phase=getBossPhase(enemy.hp,enemy.max);\n  if(phase===enemy.phase)return false;\n  enemy.phase=phase;enemy.enraged=phase===2;\n  battleBanner("GUARDIAN · PHASE "+phase,phase===2?"boss":"skill");\n  return true;\n}\nfunction renderBattle(){
   if(!battle)return;
   $("#enemy-line").innerHTML=battle.enemies.map((e,index)=>{
-    const status=e.burn&&e.burn.turns?'<small class="enemy-status burn">BURN</small>':e.stunTurns?'<small class="enemy-status stun">STUN</small>':"";
+    const status=e.id==="guardian"?`<small class="enemy-status boss-phase">PHASE ${e.phase||1}${e.enraged?" · ENRAGED":""}</small>`:e.burn&&e.burn.turns?'<small class="enemy-status burn">BURN</small>':e.stunTurns?'<small class="enemy-status stun">STUN</small>':"";
     return '<div class="enemy enemy-'+e.id+(e.entering?' is-entering':'')+'" data-enemy-instance="'+e.instance+'" style="--enemy-order:'+index+'" title="'+e.name+'"><div class="enemy-visual '+(e.enraged?'is-enraged':'')+'">'+renderEnemyArt(e)+'</div><b class="enemy-name">'+e.name+'</b><small class="enemy-element">'+(ELEMENT_INFO[e.element]?.symbol||"◇")+' '+(e.element||"無")+'属性 · 弱点 '+(getAdvantageElement(e.element)||"なし")+'</small><div class="enemy-hp"><i style="width:'+Math.max(0,e.hp/e.max*100)+'%"></i></div><small class="enemy-hp-value">'+Math.max(0,e.hp)+' / '+e.max+'</small>'+status+'</div>';
   }).join("");
   $("#battle-allies").innerHTML=battle.party.map((p,index)=>{const c=character(p.id);const lane=c.role==="タンク"?"front":c.role==="アタッカー"?"middle":"rear";return '<div class="battle-figure figure-'+p.id+' lane-'+lane+(p.hp<=0?' is-down':'')+'" data-battle-role="'+c.role+'" data-battle-figure="'+p.id+'" style="--figure-order:'+index+'" aria-label="'+c.name+'"><div class="battle-figure-art">'+renderCharacterArt(c)+'</div><span class="battle-figure-name">'+c.name+'</span></div>';}).join("");
@@ -276,7 +276,7 @@ function attack(){
       p.gauge=Math.min(100,p.gauge+18);target.hp=Math.max(0,target.hp-damage);
       const figure=$('[data-battle-figure="'+p.id+'"]'),unit=$('[data-skill="'+p.id+'"]');
       battleProjectile(p.id,"attack",target.instance);
-      partyAttackEffects.push({id:p.id,instance:target.instance,damage,weak:getElementMultiplier(c.element,target.element)>1});
+      partyAttackEffects.push({id:p.id,instance:target.instance,damage,weak:getElementMultiplier(c.element,target.element)>1});\n      updateBossPhase(target);
       changed=true;
       if(target.hp<=0){battle.enemies=battle.enemies.filter(e=>e.hp>0);battleBanner(target.name+" · DEFEATED","skill");}
     }
@@ -301,15 +301,15 @@ function attack(){
       const active=battle.enemies.find(enemy=>enemy.instance===windup.instance&&enemy.hp>0);
       battle.enemyWindup=null;
       if(active){
-        const standing=battle.party.filter(p=>p.hp>0),bossSkill=windup.bossSkill;
+        const standing=battle.party.filter(p=>p.hp>0),bossSkill=windup.pattern.bossSkill;
         const indexes=selectEnemyTargets(active.id,standing.map((_,i)=>i),battle.turn,bossSkill);
         const targets=indexes.map(i=>standing[i]).filter(Boolean);
         targets.forEach(p=>{
           const c=character(p.id),level=state.levels[p.id]||1;
-          const multiplier=(bossSkill?1.55:active.id==="wolf"?.8:active.id==="slime"?.88:1)*(active.enraged?1.2:1);
+          const multiplier=windup.pattern.multiplier;
           const damage=calculateIncomingDamage(active.atk,c.def+(level-1)*5,multiplier,battle.partyDefenseTurns>0?battle.partyDefenseRate:1);
           p.hp=Math.max(0,p.hp-damage);
-          if(active.id==="slime"&&p.hp>0)p.poison={turns:2,damage:Math.max(8,Math.round(p.max*.035))};
+          if(windup.pattern.poison&&p.hp>0)p.poison={turns:2,damage:Math.max(8,Math.round(p.max*.035))};
           enemyAttackMotion(p.id,active.id,bossSkill,active.instance);
           const unit=$('[data-skill="'+p.id+'"]'),figure=$('[data-battle-figure="'+p.id+'"]');
           if(unit){battlePulse(unit,"is-hit");battleFloat(unit,"-"+damage,"received");}
@@ -321,7 +321,7 @@ function attack(){
         battle.party.forEach(p=>{const tick=tickPoison(p);p.hp=tick.hp;p.poison=tick.poison;if(tick.damage){const unit=$('[data-skill="'+p.id+'"]');if(unit)battleFloat(unit,"-"+tick.damage,"received");}});
         renderBattle();
         if(battle.party.every(p=>p.hp<=0)){loseBattle();return;}
-        battle.nextEnemyAt=now+(active.id==="guardian"?3100:2600)/battleSpeed;
+        battle.nextEnemyAt=now+windup.pattern.interval/battleSpeed;
       }
     }else if(!battle.enemyWindup&&now>=battle.nextEnemyAt){
       battle.enemies.forEach(enemy=>{
@@ -401,7 +401,7 @@ function useSkill(id){
   }else if(battle.enemies[0]){
     skillTarget=battle.enemies[0];
     skillDamage=calculateElementalDamage(c.atk*(2.8+.35*(skillLevel-1)),c.element,skillTarget.element);
-    skillTarget.hp-=skillDamage;
+    skillTarget.hp-=skillDamage;\n    updateBossPhase(skillTarget);
   }
   $("#battle-message").textContent=`${c.name}の「${c.skill}」！`;
   battle.enemies=battle.enemies.filter(e=>e.hp>0);

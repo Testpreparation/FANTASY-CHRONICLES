@@ -11,7 +11,9 @@ import {
   calculateIncomingDamage,
   selectEnemyTargets,
   tickPoison,
-  tickBurn
+  tickBurn,
+  getBossPhase,
+  getEnemyAttackPattern
 } from "../assets/js/battle-rules.js";
 
 test("elemental triangle gives 25% advantage and 20% disadvantage",()=>{
@@ -155,4 +157,20 @@ test("skill upgrades spend gold and skill materials without touching summon curr
   assert.equal(spendSkillUpgradeResources({gold:499,skillMaterials:10},1),null);
   assert.equal(spendSkillUpgradeResources({gold:500,skillMaterials:1},1),null);
   assert.deepEqual(getSkillUpgradeCost(4),{gold:2000,skillMaterials:8});
+});
+
+test("enemy attack patterns differ by species and boss phase",()=>{
+  assert.deepEqual(getEnemyAttackPattern("slime",0),{name:"POISON SPIT",multiplier:.88,targetMode:"single",poison:true,bossSkill:false,interval:2600,phase:1});
+  assert.equal(getEnemyAttackPattern("wolf",0).targetMode,"pair");
+  assert.equal(getBossPhase(501,1000),1);
+  assert.equal(getBossPhase(500,1000),2);
+  const phaseOne=getEnemyAttackPattern("guardian",2,.8);
+  assert.equal(phaseOne.name,"STARFALL");
+  assert.equal(phaseOne.targetMode,"all");
+  const phaseTwo=getEnemyAttackPattern("guardian",1,.4);
+  assert.equal(phaseTwo.name,"ASTRAL CATACLYSM");
+  assert.equal(phaseTwo.multiplier,1.8);
+  assert.equal(phaseTwo.interval,2100);
+  assert.equal(phaseTwo.targetMode,"all");
+  assert.equal(getEnemyAttackPattern("guardian",0,.4).name,"RIFT SLASH");
 });
