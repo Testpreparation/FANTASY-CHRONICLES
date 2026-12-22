@@ -291,3 +291,26 @@
 @keyframes boss-arrival{0%{opacity:0;transform:translateY(-28px) scale(.72);filter:brightness(2.2) drop-shadow(0 0 25px #fff)}55%{opacity:1;transform:translateY(5px) scale(1.08)}100%{transform:translateY(0) scale(1);filter:drop-shadow(0 0 18px #ffca7a)}}
 @media(max-width:600px){.cutin-art{left:-2%;width:43%;height:105%;bottom:-9%}.cutin-copy{margin-left:38%;padding:8px 8px 8px 0;gap:4px}.cutin-copy strong{font-size:clamp(17px,5vw,25px)}}
 @media(prefers-reduced-motion:reduce){.battle-skill-cutin,.cutin-art,.cutin-copy,.cutin-flare,.enemy-visual.is-boss-entry{animation:none!important}}
+
+
+/* Enemy counterattack and five-member victory presentation */
+.enemy-visual.is-attacking{animation:enemy-strike-lunge .42s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 13px #f28d79)}
+.enemy-strike{position:absolute;z-index:12;left:var(--sx);top:var(--sy);width:24px;height:24px;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);background:radial-gradient(circle,#fff 0 8%,#ffd2a0 22%,#ed806e 58%,transparent 72%);box-shadow:0 0 12px #ff9b83;animation:enemy-strike-flight .46s cubic-bezier(.2,.75,.25,1) forwards}
+.enemy-strike:after{content:"";position:absolute;width:34px;height:3px;left:-5px;top:10px;border-radius:50%;background:linear-gradient(90deg,transparent,#fff4dc,#ff9c83,transparent);transform:rotate(-24deg);box-shadow:0 0 7px #ff9c83}
+.battle-figure.is-victory{animation:ally-victory-bounce .9s var(--victory-delay,0ms) cubic-bezier(.2,.8,.2,1) both;filter:drop-shadow(0 0 11px #fff0a6)}
+.battle-figure.is-victory .battle-figure-art{animation:ally-victory-glow 1.4s var(--victory-delay,0ms) ease-out both}
+.battle-figure.victory-kael{--victory-tilt:-5deg}
+.battle-figure.victory-sylph{--victory-tilt:4deg}
+.battle-figure.victory-mira{--victory-tilt:-3deg}
+.battle-figure.victory-noct{--victory-tilt:3deg}
+.battle-figure.victory-rion{--victory-tilt:-4deg}
+.battle-figure.victory-luna,.battle-figure.victory-aria{--victory-tilt:2deg}
+.victory-sparkles{position:absolute;z-index:8;inset:8% 3% 14%;pointer-events:none;background-image:radial-gradient(circle,#fff8c9 0 2px,transparent 3px),radial-gradient(circle,#fff 0 1.5px,transparent 3px),radial-gradient(circle,#f5d98b 0 2px,transparent 3px);background-size:67px 61px,91px 79px,113px 97px;background-position:8px 5px,34px 17px,59px 41px;animation:victory-particles 1.8s ease-out both;filter:drop-shadow(0 0 5px #fff0a6)}
+.battle-action-banner.victory{top:38%;background:linear-gradient(90deg,#8c6a36f2,#f0cf83f2,#8c6a36f2);color:#fffdf1;letter-spacing:.28em;font-size:clamp(18px,3vw,30px);text-shadow:0 2px 5px #75552d;box-shadow:0 0 24px #ffe6a488}
+@keyframes enemy-strike-lunge{0%,100%{transform:translateY(0) scale(1)}35%{transform:translate(-10px,8px) scale(1.12)}65%{transform:translate(2px,-2px) scale(1.02)}}
+@keyframes enemy-strike-flight{0%{opacity:0;left:var(--sx);top:var(--sy);transform:translate(-50%,-50%) scale(.35)}25%{opacity:1}100%{opacity:0;left:calc(var(--sx) + var(--dx));top:calc(var(--sy) + var(--dy));transform:translate(-50%,-50%) scale(1.45)}}
+@keyframes ally-victory-bounce{0%{transform:translateY(0) rotate(0) scale(1)}32%{transform:translateY(-23px) rotate(var(--victory-tilt,0deg)) scale(1.08)}58%{transform:translateY(2px) rotate(0) scale(.98)}78%{transform:translateY(-8px) scale(1.03)}100%{transform:translateY(0) scale(1)}}
+@keyframes ally-victory-glow{0%{filter:brightness(1)}35%{filter:brightness(1.65) drop-shadow(0 0 12px #fff0a6)}100%{filter:brightness(1.08) drop-shadow(0 0 5px #ffe8a0)}}
+@keyframes victory-particles{0%{opacity:0;transform:translateY(12px) scale(.85)}25%{opacity:1}100%{opacity:0;transform:translateY(-18px) scale(1.08)}}
+@media(max-width:600px){.enemy-strike{width:18px;height:18px}.enemy-strike:after{top:8px;width:27px}.battle-action-banner.victory{top:36%}}
+@media(prefers-reduced-motion:reduce){.enemy-visual.is-attacking,.enemy-strike,.battle-figure.is-victory,.battle-figure.is-victory .battle-figure-art,.victory-sparkles{animation:none!important}.battle-figure.is-victory{filter:drop-shadow(0 0 6px #fff0a6)}}
