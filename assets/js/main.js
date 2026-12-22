@@ -205,9 +205,16 @@ function attack(){
   const counterEnemy=battle.enemies[0];
   const bossSkill=Boolean(counterEnemy?.id==="guardian"&&battle.turn%4===1);
   if(counterEnemy&&battle.turn%2===1){
-    battle.party.forEach(p=>{
-      if(p.hp<=0)return;
-      const damage=Math.round(counterEnemy.atk*(bossSkill?1.65:1));
+    const standing=battle.party.filter(p=>p.hp>0);
+    const rotation=Math.floor(battle.turn/2)%Math.max(standing.length,1);
+    let targets=standing;
+    if(counterEnemy.id==="slime")targets=standing.length?[standing[rotation]]:[];
+    else if(counterEnemy.id==="wolf"||counterEnemy.id==="guardian"&&!bossSkill){
+      targets=standing.slice(rotation).concat(standing.slice(0,rotation)).slice(0,Math.min(2,standing.length));
+    }
+    const multiplier=bossSkill?1.65:counterEnemy.id==="wolf"?.82:counterEnemy.id==="slime"?.9:1;
+    targets.forEach(p=>{
+      const damage=Math.round(counterEnemy.atk*multiplier);
       p.hp=Math.max(0,p.hp-damage);
       incoming.push({id:p.id,damage,enemyId:counterEnemy.id,bossSkill});
     });
