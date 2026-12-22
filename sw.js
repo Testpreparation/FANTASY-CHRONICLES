@@ -1,4 +1,4 @@
-const CACHE="fantasy-chronicles-v6";
+const CACHE="fantasy-chronicles-v7";
 const ASSETS=["./","./index.html","./assets/css/styles.css","./assets/js/main.js","./assets/js/data.js","./assets/js/storage.js","./assets/js/economy.js","./assets/js/progression.js","./assets/js/battle-rules.js","./assets/js/character-art.js","./assets/js/enemy-art.js","./manifest.webmanifest"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key))))));
