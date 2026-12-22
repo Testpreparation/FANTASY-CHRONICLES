@@ -166,7 +166,8 @@ function updateBossPhase(enemy){
   enemy.phase=phase;enemy.enraged=phase===2;
   battleBanner("GUARDIAN · PHASE "+phase,phase===2?"boss":"skill");
   return true;
-}\nfunction renderBattle(){
+}
+function renderBattle(){
   if(!battle)return;
   $("#enemy-line").innerHTML=battle.enemies.map((e,index)=>{
     const status=e.id==="guardian"?`<small class="enemy-status boss-phase">PHASE ${e.phase||1}${e.enraged?" · ENRAGED":""}</small>`:e.burn&&e.burn.turns?'<small class="enemy-status burn">BURN</small>':e.stunTurns?'<small class="enemy-status stun">STUN</small>':"";
