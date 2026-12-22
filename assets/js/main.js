@@ -98,6 +98,32 @@ function renderBattle(){
   $("#enemy-line").innerHTML=battle.enemies.map(e=>`<div class="enemy enemy-${e.id}" title="${e.name}"><div class="enemy-visual">${renderEnemyArt(e)}</div><b class="enemy-name">${e.name}</b><div class="enemy-hp"><i style="width:${Math.max(0,e.hp/e.max*100)}%"></i></div><small class="enemy-hp-value">${Math.max(0,e.hp)} / ${e.max}</small></div>`).join("");
   $("#battle-party").innerHTML=battle.party.map(p=>{const c=character(p.id);return `<button class="battle-unit ${p.gauge>=100?"skill-ready":""}" data-skill="${p.id}" title="${p.gauge>=100?"タップしてスキル発動":"スキルゲージ"}">${portrait(c)}<b>${c.name}</b><div class="hp-bar"><i style="width:${Math.max(0,p.hp/p.max*100)}%"></i></div><div class="skill-bar"><i style="width:${p.gauge}%"></i></div><small class="skill-label">${p.gauge>=100?"SKILL READY":"SKILL"}</small></button>`;}).join("");
 }
+function battleFloat(target,text,type="damage"){
+  if(!target)return;
+  const node=document.createElement("span");
+  node.className="battle-float "+type;
+  node.textContent=text;
+  target.appendChild(node);
+  setTimeout(()=>node.remove(),1050);
+}
+function battlePulse(target,className){
+  if(!target)return;
+  target.classList.remove(className);
+  void target.offsetWidth;
+  target.classList.add(className);
+  setTimeout(()=>target.classList.remove(className),620);
+}
+function battleBanner(text,type="skill"){
+  const field=$(".battle-field");
+  if(!field)return;
+  const old=field.querySelector(".battle-action-banner");
+  if(old)old.remove();
+  const banner=document.createElement("div");
+  banner.className="battle-action-banner "+type;
+  banner.textContent=text;
+  field.appendChild(banner);
+  setTimeout(()=>banner.remove(),950);
+}
 function attack(){
   if(!battle||battle.finished)return;
   const alive=battle.party.filter(p=>p.hp>0);
@@ -105,7 +131,14 @@ function attack(){
   alive.forEach(p=>{
     p.gauge=Math.min(100,p.gauge+25);
     const c=character(p.id);const target=battle.enemies[0];
-    if(target)target.hp-=c.atk+(state.levels[p.id]||1)*8;
+    const unit=$(`[data-skill="${p.id}"]`);
+    if(unit)battlePulse(unit,"is-attacking");
+    if(target){
+      const damage=c.atk+(state.levels[p.id]||1)*8;
+      target.hp-=damage;
+      const enemy=$(".enemy-visual");
+      if(enemy){battlePulse(enemy,"is-hit");battleFloat(enemy,"-"+damage);}
+    }
   });
   battle.enemies=battle.enemies.filter(e=>e.hp>0);
   if(!battle.enemies.length){
@@ -113,7 +146,16 @@ function attack(){
     if(battle.wave>=3){winBattle();return;}
     nextWave();return;
   }
-  if(battle.turn%2===1){battle.party.forEach(p=>{if(p.hp>0)p.hp-=battle.enemies[0].atk;});}
+  if(battle.turn%2===1){
+    battle.party.forEach(p=>{
+      if(p.hp>0){
+        const damage=battle.enemies[0].atk;
+        p.hp=Math.max(0,p.hp-damage);
+        const unit=$(`[data-skill="${p.id}"]`);
+        if(unit){battlePulse(unit,"is-hit");battleFloat(unit,"-"+damage,"received");}
+      }
+    });
+  }
   battle.turn++;renderBattle();
   if(battle.party.every(p=>p.hp<=0))loseBattle();
 }
@@ -123,15 +165,35 @@ function useSkill(id){
   if(!p||p.gauge<100||p.hp<=0)return;
   const c=character(id);
   p.gauge=0;
+  const unit=$(`[data-skill="${id}"]`);
+  if(unit)battlePulse(unit,"is-skill");
+  battleBanner(c.skill,"skill");
   if(c.role==="ヒーラー"){
-    battle.party.forEach(x=>x.hp=Math.min(x.max,x.hp+Math.round(x.max*.32)));
+    battle.party.forEach(x=>{
+      const before=x.hp;
+      x.hp=Math.min(x.max,x.hp+Math.round(x.max*.32));
+      const healed=x.hp-before;
+      if(healed>0)battleFloat($(`[data-skill="${x.id}"]`),"+ "+healed,"healing");
+    });
   }else if(c.role==="タンク"){
+    const selfBefore=p.hp;
     p.hp=Math.min(p.max,p.hp+Math.round(p.max*.25));
-    battle.party.forEach(x=>x.hp=Math.min(x.max,x.hp+Math.round(x.max*.08)));
+    if(p.hp>selfBefore)battleFloat(unit,"+ "+(p.hp-selfBefore),"healing");
+    battle.party.forEach(x=>{
+      if(x.id===id)return;
+      const before=x.hp;
+      x.hp=Math.min(x.max,x.hp+Math.round(x.max*.08));
+      if(x.hp>before)battleFloat($(`[data-skill="${x.id}"]`),"+ "+(x.hp-before),"healing");
+    });
   }else if(c.role==="サポーター"){
     battle.party.forEach(x=>x.gauge=Math.min(100,x.gauge+20));
   }else{
-    if(battle.enemies[0])battle.enemies[0].hp-=Math.round(c.atk*2.8);
+    if(battle.enemies[0]){
+      const damage=Math.round(c.atk*2.8);
+      battle.enemies[0].hp-=damage;
+      const enemy=$(".enemy-visual");
+      if(enemy){battlePulse(enemy,"is-hit");battleFloat(enemy,"-"+damage,"critical");}
+    }
   }
   $("#battle-message").textContent=`${c.name}の「${c.skill}」！`;
   battle.enemies=battle.enemies.filter(e=>e.hp>0);
