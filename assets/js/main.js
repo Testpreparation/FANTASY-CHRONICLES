@@ -3,6 +3,7 @@ import { renderCharacterArt } from "./character-art.js";
 import { renderEnemyArt } from "./enemy-art.js";
 import { ELEMENTS, ELEMENT_INFO, calculateElementalDamage, getElementMultiplier, getAdvantageElement, calculateIncomingDamage, selectEnemyTargets, tickPoison } from "./battle-rules.js";
 import { loadGame, saveGame, exportGame, importGame } from "./storage.js";
+import { ELEMENT_MATERIALS, getLevelUpCost, spendLevelUpResources, grantQuestRewards } from "./economy.js";
 let state=loadGame();
 let battle=null;
 let auto=true;
@@ -18,6 +19,14 @@ function renderStatus(){
   $("#player-rank").textContent=state.rank;$("#gem-count").textContent=state.gems;$("#gacha-gems").textContent=state.gems;
   $("#guild-battles").textContent=state.wins;$("#guild-summons").textContent=state.summons;$("#guild-level").textContent=state.rank;
   $("#collection-count").textContent=state.owned.length;$("#collection-total").textContent=CHARACTERS.length;
+  $("#resource-gold").textContent=state.resources.gold.toLocaleString("ja-JP");
+  $("#resource-books").textContent=state.resources.expBooks.toLocaleString("ja-JP");
+  $("#resource-skills").textContent=state.resources.skillMaterials.toLocaleString("ja-JP");
+  $("#guild-resource-gold").textContent=state.resources.gold.toLocaleString("ja-JP");
+  $("#guild-resource-books").textContent=state.resources.expBooks.toLocaleString("ja-JP");
+  $("#guild-resource-skills").textContent=state.resources.skillMaterials.toLocaleString("ja-JP");
+  $("#resource-crystals").innerHTML=ELEMENT_MATERIALS.map(element=>`<span class="resource-crystal element-tone-${ELEMENT_INFO[element].tone}" title="${element}属性結晶">${ELEMENT_INFO[element].symbol} ${state.resources.elementCrystals[element]}</span>`).join("");
+  $("#resource-crystals-copy").innerHTML=ELEMENT_MATERIALS.map(element=>`<span class="resource-crystal element-tone-${ELEMENT_INFO[element].tone}">${ELEMENT_INFO[element].symbol} ${element} ${state.resources.elementCrystals[element]}</span>`).join("");
   $("#party-count").textContent=state.party.length;
   renderAdventure();
 }
@@ -90,9 +99,14 @@ function editParty(id){
 function showCharacter(id){
   const c=character(id);const level=state.levels[id]||1;
   const inParty=state.party.includes(id);
-  showDialog(`<div class="eyebrow">CHARACTER PROFILE</div>${portrait(c,"portrait-large")}<h2>${c.name}</h2><p>${c.title}<br>${elementBadge(c.element)} ／ 役割：${c.role}<br>レベル：${level}<br>HP ${c.hp+level*35} · ATK ${c.atk+level*8} · DEF ${c.def+level*5}</p><p><b>${c.skill}</b><br>${c.skillText}</p>${inParty?"<p class=\"party-state\">現在パーティーに編成中</p>":"<button class=\"secondary-button\" id=\"party-edit\">パーティーに編成</button>"}<button class="secondary-button" id="level-up">レベルアップ（◆ 100）</button>`);
+  const cost=getLevelUpCost(level);
+  showDialog(`<div class="eyebrow">CHARACTER PROFILE</div>${portrait(c,"portrait-large")}<h2>${c.name}</h2><p>${c.title}<br>${elementBadge(c.element)} ／ 役割：${c.role}<br>レベル：${level}<br>HP ${c.hp+level*35} · ATK ${c.atk+level*8} · DEF ${c.def+level*5}</p><p><b>${c.skill}</b><br>${c.skillText}</p>${inParty?'<p class="party-state">現在パーティーに編成中</p>':'<button class="secondary-button" id="party-edit">パーティーに編成</button>'}<div class="upgrade-cost"><b>次のレベルに必要な素材</b><span>🪙 ${cost.gold.toLocaleString("ja-JP")} ゴールド</span><span>📘 経験の書 × ${cost.expBooks}</span><span>${ELEMENT_INFO[c.element].symbol} ${c.element}属性結晶 × ${cost.elementCrystals}</span></div><button class="secondary-button" id="level-up">レベルアップ</button>`);
   if(!inParty)$("#party-edit").addEventListener("click",()=>editParty(id));
-  $("#level-up").addEventListener("click",()=>{if(state.gems<100){$("#dialog-content").insertAdjacentHTML("beforeend","<p>星晶石が足りません。</p>");return;}state.gems-=100;state.levels[id]=(state.levels[id]||1)+1;persist();showCharacter(id);});
+  $("#level-up").addEventListener("click",()=>{
+    const next=spendLevelUpResources(state.resources,c.element,state.levels[id]||1);
+    if(!next){$("#dialog-content").insertAdjacentHTML("beforeend",'<p class="resource-warning">育成素材が足りません。冒険で素材を集めてください。</p>');return;}
+    state.resources=next;state.levels[id]=(state.levels[id]||1)+1;persist();showCharacter(id);
+  });
 }
 function createBattle(){
   battle={
@@ -401,7 +415,7 @@ function finishBattle(message,result=""){
 }
 function battleResultDialog(result){
   if(result==="victory"){
-    showDialog(`<div class="battle-result battle-result-victory"><div class="result-emblem">✦</div><div class="eyebrow">QUEST COMPLETE</div><h2>クエストクリア</h2><p>仲間たちの力で、星降る草原を踏破した。</p><div class="result-rewards"><div><span>✧</span><b>100</b><small>星晶石</small></div><div><span>✦</span><b>50</b><small>EXP</small></div></div><p class="result-note">冒険の記録を保存しました。</p></div>`);
+    showDialog(`<div class="battle-result battle-result-victory"><div class="result-emblem">✦</div><div class="eyebrow">QUEST COMPLETE</div><h2>クエストクリア</h2><p>仲間たちの力で、星降る草原を踏破した。</p><div class="result-rewards"><div><span>✧</span><b>100</b><small>星晶石</small></div><div><span>🪙</span><b>300</b><small>ゴールド</small></div><div><span>📘</span><b>2</b><small>経験の書</small></div><div><span>✦</span><b>1</b><small>スキル素材</small></div><div><span>🌙</span><b>1</b><small>闇の結晶</small></div></div><p class="result-note">冒険の記録を保存しました。</p></div>`);
   }else{
     showDialog(`<div class="battle-result battle-result-defeat"><div class="result-emblem">◇</div><div class="eyebrow">RETREAT</div><h2>一度、態勢を立て直そう</h2><p>仲間たちは力を使い果たした。育成や編成を見直して、再び挑戦しよう。</p><div class="result-rewards result-no-reward"><div><span>♡</span><b>RETRY</b><small>再挑戦できます</small></div></div></div>`);
   }
@@ -415,7 +429,7 @@ function showDefeatPose(){
 function winBattle(){
   finishBattle("勝利！星の光が仲間を包み込む。","victory");
   showVictoryPose();
-  state.wins++;state.gems+=100;state.exp+=50;state.rank=1+Math.floor(state.exp/200);state.cleared=true;persist();
+  state.wins++;state.gems+=100;state.resources=grantQuestRewards(state.resources,ENEMIES[ENEMIES.length-1].element);state.exp+=50;state.rank=1+Math.floor(state.exp/200);state.cleared=true;persist();
   setTimeout(()=>battleResultDialog("victory"),650);
 }
 function loseBattle(){

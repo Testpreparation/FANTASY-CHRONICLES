@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {CHARACTERS,ENEMIES} from "../assets/js/data.js";
+import { normalizeResources, getLevelUpCost, spendLevelUpResources, grantQuestRewards } from "../assets/js/economy.js";
 import {
   getElementMultiplier,
   getAdvantageElement,
@@ -88,4 +89,34 @@ test("each encounter survives more than two full opening-party attacks",()=>{
     const openingDamage=party.reduce((sum,c)=>sum+Math.round((c.atk+8)*getElementMultiplier(c.element,enemy.element)),0);
     assert.ok(enemy.hp>openingDamage*2,enemy.name+" should not be defeated in only two turns");
   }
+});
+
+test("summon currency is not consumed by character level-up",()=>{
+  const resources=normalizeResources();
+  const next=spendLevelUpResources(resources,"光",1);
+  assert.ok(next);
+  assert.equal(next.gold,2250);
+  assert.equal(next.expBooks,9);
+  assert.equal(next.elementCrystals["光"],2);
+  assert.equal(resources.gold,2500);
+  assert.equal(getLevelUpCost(2).gold,500);
+});
+test("level-up requires gold, an experience book and matching element crystal",()=>{
+  assert.equal(spendLevelUpResources({gold:249,expBooks:10,elementCrystals:{火:3}},"火",1),null);
+  assert.equal(spendLevelUpResources({gold:250,expBooks:0,elementCrystals:{火:3}},"火",1),null);
+  assert.equal(spendLevelUpResources({gold:250,expBooks:1,elementCrystals:{火:0}},"火",1),null);
+});
+test("quest rewards grant separate currencies and the matching elemental crystal",()=>{
+  const reward=grantQuestRewards(normalizeResources({gold:0,expBooks:0,skillMaterials:0,elementCrystals:{闇:0}}),"闇");
+  assert.equal(reward.gold,300);
+  assert.equal(reward.expBooks,2);
+  assert.equal(reward.skillMaterials,1);
+  assert.equal(reward.elementCrystals.闇,1);
+  assert.equal(reward.elementCrystals.火,3);
+});
+test("old saves without resource inventory receive safe defaults",()=>{
+  const old=normalizeResources(undefined);
+  assert.equal(old.gold,2500);
+  assert.equal(old.expBooks,10);
+  assert.equal(old.elementCrystals.雷,3);
 });

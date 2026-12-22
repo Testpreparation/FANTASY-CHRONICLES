@@ -1,7 +1,9 @@
 import { CHARACTERS } from "./data.js";
+import { normalizeResources } from "./economy.js";
 const KEY = "fantasy-chronicles-save-v1";
 const initialState = () => ({
   version:1, gems:1500, rank:1, exp:0, wins:0, summons:0, cleared:false,
+  resources:normalizeResources(),
   owned:["luna","kael","sylph","mira","noct"],
   party:["luna","kael","sylph","mira","noct"],
   levels:{luna:1,kael:1,sylph:1,mira:1,noct:1}
@@ -22,6 +24,7 @@ export function loadGame(){
     merged.wins=Math.max(0,Math.floor(Number(merged.wins)||0));
     merged.summons=Math.max(0,Math.floor(Number(merged.summons)||0));
     merged.levels={...initialState().levels,...(saved.levels||{})};
+    merged.resources=normalizeResources(saved.resources);
     return merged;
   } catch { return initialState(); }
 }
@@ -44,5 +47,6 @@ export async function importGame(file){
   merged.wins=Math.max(0,Math.floor(Number(merged.wins)||0));
   merged.summons=Math.max(0,Math.floor(Number(merged.summons)||0));
   merged.levels={...initialState().levels,...(parsed.levels||{})};
+  merged.resources=normalizeResources(parsed.resources);
   return merged;
 }

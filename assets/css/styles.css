@@ -456,3 +456,24 @@
 .element-tone-dark{background:#f1edf8;border-color:#d5c9e8;color:#79639c}
 .empty-collection{grid-column:1/-1;padding:28px 12px;text-align:center;color:#9a8c79}
 @media(max-width:600px){.character-element-filters{gap:5px}.element-filter{min-height:36px;padding:6px 9px;font-size:11px}.character-card-meta{font-size:9px}}
+
+
+/* Separate summon currency from character growth inventory */
+.resource-strip{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2.5vw,28px);padding:8px 14px;background:#fffaf1;border-bottom:1px solid #eadfce;color:#76664f;font-size:11px;flex-wrap:wrap}
+.resource-strip>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.resource-strip>span b{font-variant-numeric:tabular-nums;color:#554633}
+.resource-strip>span small{font-size:9px;color:#9b8c77}
+.resource-crystals{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.resource-crystal{display:inline-flex;align-items:center;gap:2px;padding:3px 6px;border:1px solid #e8ddcb;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap}
+.resource-inventory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 24px}
+.resource-inventory>div{display:flex;flex-direction:column;align-items:center;gap:5px;padding:14px 9px;border:1px solid #eadfce;border-radius:15px;background:linear-gradient(145deg,#fffefa,#f8f0e3);text-align:center}
+.resource-inventory>div>span{font-size:23px}
+.resource-inventory>div>b{font-size:12px;color:#65533d}
+.resource-inventory>div>strong{font-size:18px;color:#8a6a3c;font-variant-numeric:tabular-nums}
+.resource-inventory>div>small{font-size:9px;color:#998a76}
+.resource-inventory .resource-inventory-elements{grid-column:1/-1;align-items:flex-start}
+.resource-inventory-elements>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.upgrade-cost{display:grid;gap:6px;margin:14px 0;padding:12px;border:1px solid #e8ddc9;border-radius:12px;background:#fffaf0;text-align:left;font-size:12px;color:#76664f}
+.upgrade-cost>b{color:#6b5437}
+.resource-warning{padding:9px 12px;border-radius:9px;background:#fff0e9;color:#a75d47;font-size:12px}
+@media(max-width:600px){.resource-strip{gap:8px;padding:7px 6px;font-size:10px}.resource-strip>span small{font-size:8px}.resource-crystals{width:100%;gap:4px}.resource-crystal{font-size:9px;padding:2px 5px}.resource-inventory{gap:7px}.resource-inventory>div{padding:11px 6px}}
