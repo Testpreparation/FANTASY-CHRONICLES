@@ -345,3 +345,10 @@
 .battle-action-banner.enemy-attack{top:30%;background:linear-gradient(90deg,#477b55ed,#8ebd75ed,#477b55ed);color:#fffdf0;letter-spacing:.12em;font-size:clamp(11px,1.8vw,17px);text-shadow:0 1px 4px #365b3b;box-shadow:0 0 16px #b6e6a477}
 .battle-action-banner.enemy-attack:before{content:"⚔";margin-right:.55em;color:#fff3c6}
 @media(prefers-reduced-motion:reduce){.battle-action-banner.enemy-attack{animation:none!important;opacity:1}}
+
+/* Enemy rage phase: persistent aura plus a one-time awakening flash */
+.enemy-visual.is-enraged{filter:drop-shadow(0 0 13px #f28c67) saturate(1.18)}
+.enemy-visual.is-enraged .enemy-aura{opacity:1;filter:drop-shadow(0 0 8px #ffb36d)}
+.enemy-visual.is-enrage-flash{animation:enemy-enrage-awaken .72s cubic-bezier(.2,.8,.2,1)}
+@keyframes enemy-enrage-awaken{0%{transform:scale(1);filter:brightness(1)}28%{transform:scale(1.16);filter:brightness(1.9) drop-shadow(0 0 22px #ff8e64)}62%{transform:scale(.97)}100%{transform:scale(1);filter:drop-shadow(0 0 13px #f28c67) saturate(1.18)}}
+@media(prefers-reduced-motion:reduce){.enemy-visual.is-enrage-flash{animation:none!important}}
