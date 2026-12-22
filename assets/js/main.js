@@ -3,7 +3,7 @@ import { renderCharacterArt } from "./character-art.js";
 import { renderEnemyArt } from "./enemy-art.js";
 import { ELEMENTS, ELEMENT_INFO, calculateElementalDamage, getElementMultiplier, getAdvantageElement, calculateIncomingDamage, selectEnemyTargets, tickPoison, tickBurn } from "./battle-rules.js";
 import { loadGame, saveGame, exportGame, importGame } from "./storage.js";
-import { ELEMENT_MATERIALS, getLevelUpCost, spendLevelUpResources, grantQuestRewards } from "./economy.js";
+import { ELEMENT_MATERIALS, getLevelUpCost, spendLevelUpResources, getSkillUpgradeCost, spendSkillUpgradeResources, grantQuestRewards } from "./economy.js";
 let state=loadGame();
 let battle=null;
 let auto=true;
@@ -102,8 +102,17 @@ function showCharacter(id){
   const c=character(id);const level=state.levels[id]||1;
   const inParty=state.party.includes(id);
   const cost=getLevelUpCost(level);
-  showDialog(`<div class="eyebrow">CHARACTER PROFILE</div>${portrait(c,"portrait-large")}<h2>${c.name}</h2><p>${c.title}<br>${elementBadge(c.element)} ／ 役割：${c.role}<br>レベル：${level}<br>HP ${c.hp+level*35} · ATK ${c.atk+level*8} · DEF ${c.def+level*5}</p><p><b>${c.skill}</b><br>${c.skillText}</p>${inParty?'<p class="party-state">現在パーティーに編成中</p>':'<button class="secondary-button" id="party-edit">パーティーに編成</button>'}<div class="upgrade-cost"><b>次のレベルに必要な素材</b><span>🪙 ${cost.gold.toLocaleString("ja-JP")} ゴールド</span><span>📘 経験の書 × ${cost.expBooks}</span><span>${ELEMENT_INFO[c.element].symbol} ${c.element}属性結晶 × ${cost.elementCrystals}</span></div><button class="secondary-button" id="level-up">レベルアップ</button>`);
+  const skillLevel=state.skillLevels[id]||1;
+  const skillCost=getSkillUpgradeCost(skillLevel);
+  showDialog(`<div class="eyebrow">CHARACTER PROFILE</div>${portrait(c,"portrait-large")}<h2>${c.name}</h2><p>${c.title}<br>${elementBadge(c.element)} ／ 役割：${c.role}<br>レベル：${level}<br>HP ${c.hp+level*35} · ATK ${c.atk+level*8} · DEF ${c.def+level*5}</p><p><b>${c.skill} · スキルLv.${skillLevel}</b><br>${c.skillText}</p><div class="upgrade-cost skill-upgrade-cost"><b>スキル強化（最大Lv.5）</b><span>🪙 ${skillCost.gold.toLocaleString("ja-JP")} ゴールド</span><span>✦ スキル素材 × ${skillCost.skillMaterials}</span><button class="secondary-button" id="skill-up" ${skillLevel>=5?"disabled":""}>スキルを強化</button></div>${inParty?'<p class="party-state">現在パーティーに編成中</p>':'<button class="secondary-button" id="party-edit">パーティーに編成</button>'}<div class="upgrade-cost"><b>次のレベルに必要な素材</b><span>🪙 ${cost.gold.toLocaleString("ja-JP")} ゴールド</span><span>📘 経験の書 × ${cost.expBooks}</span><span>${ELEMENT_INFO[c.element].symbol} ${c.element}属性結晶 × ${cost.elementCrystals}</span></div><button class="secondary-button" id="level-up">レベルアップ</button>`);
   if(!inParty)$("#party-edit").addEventListener("click",()=>editParty(id));
+  $("#skill-up").addEventListener("click",()=>{
+    const current=state.skillLevels[id]||1;
+    if(current>=5)return;
+    const next=spendSkillUpgradeResources(state.resources,current);
+    if(!next){$("#dialog-content").insertAdjacentHTML("beforeend","<p class='resource-warning'>ゴールドまたはスキル素材が足りません。</p>");return;}
+    state.resources=next;state.skillLevels[id]=current+1;persist();showCharacter(id);
+  });
   $("#level-up").addEventListener("click",()=>{
     const next=spendLevelUpResources(state.resources,c.element,state.levels[id]||1);
     if(!next){$("#dialog-content").insertAdjacentHTML("beforeend",'<p class="resource-warning">育成素材が足りません。冒険で素材を集めてください。</p>');return;}
@@ -345,47 +354,48 @@ function useSkill(id){
   const p=battle.party.find(x=>x.id===id);
   if(!p||p.gauge<100||p.hp<=0)return;
   const c=character(id);
+  const skillLevel=state.skillLevels[id]||1;
   p.gauge=0;
   battleSkillCutin(c);
   const healed=[];
   const cleansed=[];
   const elementalNotes=[];
   let skillDamage=0;
-  if(c.element==="火"){const target=battle.enemies[0];if(target){target.burn={turns:3,damage:Math.max(18,Math.round(c.atk*.28))};elementalNotes.push("BURN");}}
-  else if(c.element==="風"){battle.party.forEach(x=>x.gauge=Math.min(100,x.gauge+12));elementalNotes.push("TP BOOST");}
-  else if(c.element==="土"){battle.partyDefenseTurns=Math.max(battle.partyDefenseTurns,3);battle.partyDefenseRate=Math.min(battle.partyDefenseRate||1,.58);elementalNotes.push("EARTH GUARD");}
+  if(c.element==="火"){const target=battle.enemies[0];if(target){target.burn={turns:3,damage:Math.max(18,Math.round(c.atk*(.28+.04*(skillLevel-1))))};elementalNotes.push("BURN");}}
+  else if(c.element==="風"){battle.party.forEach(x=>x.gauge=Math.min(100,x.gauge+12+2*(skillLevel-1)));elementalNotes.push("TP BOOST");}
+  else if(c.element==="土"){battle.partyDefenseTurns=Math.max(battle.partyDefenseTurns,3);battle.partyDefenseRate=Math.min(battle.partyDefenseRate||1,Math.max(.42,.58-.025*(skillLevel-1)));elementalNotes.push("EARTH GUARD");}
   else if(c.element==="雷"){const target=battle.enemies[0];if(target){target.stunTurns=Math.max(target.stunTurns||0,1);elementalNotes.push("STUN");}}
-  else if(c.element==="水"){battle.party.forEach(x=>{if(x.poison){x.poison=null;cleansed.push(x.id);}x.gauge=Math.min(100,x.gauge+8);});elementalNotes.push("PURIFY");}
-  else if(c.element==="光"){battle.party.forEach(x=>{const before=x.hp;x.hp=Math.min(x.max,x.hp+Math.round(x.max*.12));if(x.hp>before)healed.push({id:x.id,amount:x.hp-before});});elementalNotes.push("BLESSING");}
-  else if(c.element==="闇"){const target=battle.enemies[0];if(target){const drain=Math.round(c.atk*.8);target.hp-=drain;const before=p.hp;p.hp=Math.min(p.max,p.hp+drain);if(p.hp>before)healed.push({id:p.id,amount:p.hp-before});elementalNotes.push("LIFE DRAIN");}}
+  else if(c.element==="水"){battle.party.forEach(x=>{if(x.poison){x.poison=null;cleansed.push(x.id);}x.gauge=Math.min(100,x.gauge+8+2*(skillLevel-1));});elementalNotes.push("PURIFY");}
+  else if(c.element==="光"){battle.party.forEach(x=>{const before=x.hp;x.hp=Math.min(x.max,x.hp+Math.round(x.max*(.12+.02*(skillLevel-1))));if(x.hp>before)healed.push({id:x.id,amount:x.hp-before});});elementalNotes.push("BLESSING");}
+  else if(c.element==="闇"){const target=battle.enemies[0];if(target){const drain=Math.round(c.atk*(.8+.1*(skillLevel-1)));target.hp-=drain;const before=p.hp;p.hp=Math.min(p.max,p.hp+drain);if(p.hp>before)healed.push({id:p.id,amount:p.hp-before});elementalNotes.push("LIFE DRAIN");}}
 
   let skillTarget=null;
   if(c.role==="ヒーラー"){
     battle.party.forEach(x=>{
       const before=x.hp;
-      x.hp=Math.min(x.max,x.hp+Math.round(x.max*.32));
+      x.hp=Math.min(x.max,x.hp+Math.round(x.max*(.32+.025*(skillLevel-1))));
       if(x.hp>before)healed.push({id:x.id,amount:x.hp-before});
       if(x.poison){x.poison=null;cleansed.push(x.id);}
     });
   }else if(c.role==="タンク"){
     const before=p.hp;
-    p.hp=Math.min(p.max,p.hp+Math.round(p.max*.25));
+    p.hp=Math.min(p.max,p.hp+Math.round(p.max*(.25+.02*(skillLevel-1))));
     if(p.hp>before)healed.push({id:p.id,amount:p.hp-before});
     battle.party.forEach(x=>{
       if(x.id===id)return;
       const old=x.hp;
-      x.hp=Math.min(x.max,x.hp+Math.round(x.max*.08));
+      x.hp=Math.min(x.max,x.hp+Math.round(x.max*(.08+.01*(skillLevel-1))));
       if(x.hp>old)healed.push({id:x.id,amount:x.hp-old});
     });
     battle.partyDefenseTurns=2;
-    battle.partyDefenseRate=.65;
+    battle.partyDefenseRate=Math.max(.48,.65-.025*(skillLevel-1));
   }else if(c.role==="サポーター"){
     battle.party.forEach(x=>x.gauge=Math.min(100,x.gauge+20));
     battle.partyDefenseTurns=Math.max(battle.partyDefenseTurns,2);
-    battle.partyDefenseRate=Math.min(battle.partyDefenseRate||1,.78);
+    battle.partyDefenseRate=Math.min(battle.partyDefenseRate||1,Math.max(.6,.78-.025*(skillLevel-1)));
   }else if(battle.enemies[0]){
     skillTarget=battle.enemies[0];
-    skillDamage=calculateElementalDamage(c.atk*2.8,c.element,skillTarget.element);
+    skillDamage=calculateElementalDamage(c.atk*(2.8+.35*(skillLevel-1)),c.element,skillTarget.element);
     skillTarget.hp-=skillDamage;
   }
   $("#battle-message").textContent=`${c.name}の「${c.skill}」！`;
