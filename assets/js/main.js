@@ -257,6 +257,7 @@ function attack(){
   battleTickBusy=true;const now=Date.now();
   try{
     let changed=false;
+    const partyAttackEffects=[];
     for(const p of battle.party.filter(unit=>unit.hp>0)){
       if(now<(battle.nextActionAt[p.id]||0))continue;
       battle.nextActionAt[p.id]=now+1650/battleSpeed;
@@ -265,14 +266,22 @@ function attack(){
       const damage=calculateElementalDamage(c.atk+(level-1)*8,c.element,target.element);
       p.gauge=Math.min(100,p.gauge+18);target.hp=Math.max(0,target.hp-damage);
       const figure=$('[data-battle-figure="'+p.id+'"]'),unit=$('[data-skill="'+p.id+'"]');
-      if(figure){battlePulse(figure,"is-attacking");battleProjectile(p.id,"attack",target.instance);}
-      if(unit)battlePulse(unit,"is-attacking");
-      const enemyNode=$('[data-enemy-instance="'+target.instance+'"] .enemy-visual');
-      if(enemyNode)battlePulse(enemyNode,"is-hit");
+      battleProjectile(p.id,"attack",target.instance);
+      partyAttackEffects.push({id:p.id,instance:target.instance,damage,weak:getElementMultiplier(c.element,target.element)>1});
       changed=true;
       if(target.hp<=0){battle.enemies=battle.enemies.filter(e=>e.hp>0);battleBanner(target.name+" · DEFEATED","skill");}
     }
-    if(changed)renderBattle();
+    if(changed){
+      renderBattle();
+      partyAttackEffects.forEach(effect=>{
+        const figure=document.querySelector('[data-battle-figure="'+effect.id+'"]');
+        const unit=document.querySelector('[data-skill="'+effect.id+'"]');
+        const enemy=document.querySelector('[data-enemy-instance="'+effect.instance+'"] .enemy-visual');
+        if(figure)battlePulse(figure,"is-attacking");
+        if(unit)battlePulse(unit,"is-attacking");
+        if(enemy){battlePulse(enemy,"is-hit");battleFloat(enemy,"-"+effect.damage,effect.weak?"critical":"damage");if(effect.weak)battleFloat(enemy,"WEAKNESS","critical");}
+      });
+    }
     if(!battle.enemies.length){
       if(battle.wave>=2){winBattle();return;}
       if(!battle.transitioning){battle.transitioning=true;battleBanner("WAVE CLEAR","victory");setTimeout(()=>{if(battle&&!battle.finished){battle.wave++;nextWave();}},1150);}
@@ -322,11 +331,12 @@ function attack(){
         battle.nextEnemyAt=now+1400/battleSpeed;
       }else{
         const bossSkill=active.id==="guardian"&&battle.turn%3===2;
+        renderBattle();
         enemyTelegraph(active.id,bossSkill,active.instance);
         battleBanner(bossSkill?"GUARDIAN · STARFALL":"ENEMY · ATTACK",bossSkill?"boss":"enemy-attack");
         battle.enemyWindup={instance:active.instance,bossSkill,resolvesAt:now+520/battleSpeed};
       }
-      renderBattle();
+      if(active.stunTurns>0)renderBattle();
     }
   }finally{battleTickBusy=false;}
 }
@@ -424,7 +434,7 @@ function finishBattle(message,result=""){
 }
 function battleResultDialog(result){
   if(result==="victory"){
-    showDialog(`<div class="battle-result battle-result-victory"><div class="result-emblem">✦</div><div class="eyebrow">QUEST COMPLETE</div><h2>クエストクリア</h2><p>仲間たちの力で、星降る草原を踏破した。</p><div class="result-rewards"><div><span>✧</span><b>100</b><small>星晶石</small></div><div><span>🪙</span><b>300</b><small>ゴールド</small></div><div><span>📘</span><b>2</b><small>経験の書</small></div><div><span>✦</span><b>1</b><small>スキル素材</small></div><div><span>💠</span><b>3</b><small>属性結晶</small></div><div><span>✦</span><b>50</b><small>EXP</small></div></div><p class="result-note">冒険の記録を保存しました。</p></div>`);
+    showDialog(`<div class="battle-result battle-result-victory"><div class="result-emblem">✦</div><div class="eyebrow">QUEST COMPLETE</div><h2>クエストクリア</h2><p>仲間たちの力で、星降る草原を踏破した。</p><div class="result-rewards"><div><span>✧</span><b>100</b><small>星晶石</small></div><div><span>🪙</span><b>300</b><small>ゴールド</small></div><div><span>📘</span><b>2</b><small>経験の書</small></div><div><span>✦</span><b>1</b><small>スキル素材</small></div>${[...new Set(battle.rewardElements)].map(element=>`<div><span>${ELEMENT_INFO[element].symbol}</span><b>1</b><small>${element}結晶</small></div>`).join("")}<div><span>✦</span><b>50</b><small>EXP</small></div></div><p class="result-note">冒険の記録を保存しました。</p></div>`);
   }else{
     showDialog(`<div class="battle-result battle-result-defeat"><div class="result-emblem">◇</div><div class="eyebrow">RETREAT</div><h2>一度、態勢を立て直そう</h2><p>仲間たちは力を使い果たした。育成や編成を見直して、再び挑戦しよう。</p><div class="result-rewards result-no-reward"><div><span>♡</span><b>RETRY</b><small>再挑戦できます</small></div></div></div>`);
   }
