@@ -228,3 +228,27 @@
 }
 @media(min-width:800px){.battle-allies{left:5%;width:37%;height:260px}.enemy-line{left:38%;width:60%}}
 @media(prefers-reduced-motion:reduce){.battle-figure,.battle-figure.is-attacking,.battle-figure.is-hit,.battle-figure.is-skill{animation:none!important}}
+
+
+/* Character-specific elemental weapon trails and skill effects */
+.battle-projectile{position:absolute;z-index:7;left:var(--sx);top:var(--sy);width:34px;height:34px;pointer-events:none;transform:translate(-50%,-50%);animation:projectile-flight .48s cubic-bezier(.2,.7,.25,1) forwards}
+.battle-projectile:before,.battle-projectile:after{content:"";position:absolute;inset:0}
+.battle-projectile.element-火:before{width:28px;height:12px;top:11px;left:3px;border-radius:100% 10% 100% 10%;background:linear-gradient(90deg,#fff2a8,#ff8b48 55%,#df4d3d);filter:drop-shadow(0 0 7px #ff784d);transform:rotate(-24deg)}
+.battle-projectile.element-風:before{width:36px;height:8px;top:13px;border-top:3px solid #c9f5c9;border-radius:50%;filter:drop-shadow(0 0 5px #8bdca6);transform:rotate(-24deg)}
+.battle-projectile.element-水:before{width:19px;height:25px;left:7px;top:3px;border-radius:70% 30% 65% 35%;background:radial-gradient(circle at 35% 25%,#fff 0 8%,#c7f4ff 20%,#5baedc 70%);box-shadow:0 0 10px #8deaff;transform:rotate(35deg)}
+.battle-projectile.element-光:before{width:24px;height:24px;left:5px;top:5px;border-radius:50%;background:radial-gradient(circle,#fff 0 12%,#fff2b8 35%,#f4c85e 70%,transparent 74%);filter:drop-shadow(0 0 8px #fff1a8)}
+.battle-projectile.element-闇:before{width:23px;height:23px;left:5px;top:5px;border-radius:50%;background:radial-gradient(circle,#eee2ff 0 8%,#a68bd5 35%,#4e3d78 72%,transparent 76%);filter:drop-shadow(0 0 8px #8c6cc8)}
+.battle-projectile.role-attacker:after{width:34px;height:3px;left:0;top:15px;background:linear-gradient(90deg,transparent,#fff,#ffe2a0,transparent);transform:rotate(-24deg);filter:blur(.5px)}
+.battle-projectile.role-healer:before{width:26px;height:26px;left:4px;top:4px;border:2px solid #fff4b9;border-radius:50%;box-shadow:0 0 12px #fff1a0}
+.battle-projectile.role-tank:before{width:26px;height:31px;left:4px;top:1px;border:2px solid #d8d5ff;border-radius:48% 48% 55% 55%;background:#c6c5ff55;box-shadow:0 0 10px #c8c7ff}
+.battle-projectile.role-support:after{width:29px;height:29px;left:2px;top:2px;border:2px dashed #b8efff;border-radius:50%;box-shadow:0 0 9px #a8eaff}
+.battle-projectile.is-special{width:54px;height:54px;animation:projectile-special .72s cubic-bezier(.16,.8,.25,1) forwards}
+.battle-projectile.is-special:before{inset:5px!important;width:42px!important;height:42px!important;border:3px solid currentColor;border-radius:50%;background:radial-gradient(circle,#fff 0 7%,#ffe9a6 15%,transparent 68%)!important;box-shadow:0 0 12px currentColor,0 0 25px currentColor;filter:blur(.2px)}
+.battle-projectile.is-special:after{inset:-5px!important;width:64px;height:64px;border:2px solid #fff8c9;border-radius:50%;transform:rotate(35deg) scaleX(.5)}
+.battle-projectile.element-火{color:#ff9a55}.battle-projectile.element-風{color:#a6e9b5}.battle-projectile.element-水{color:#8dddf4}.battle-projectile.element-光{color:#ffe28b}.battle-projectile.element-闇{color:#bda4ef}
+.battle-aura{position:absolute;z-index:5;left:50%;top:45%;width:110%;aspect-ratio:1;border:2px solid currentColor;border-radius:50%;transform:translate(-50%,-50%) scale(.4);pointer-events:none;animation:party-aura .78s ease-out forwards;box-shadow:0 0 16px currentColor,inset 0 0 12px currentColor}
+.battle-aura.element-火{color:#ffbd7b}.battle-aura.element-風{color:#b9f1c7}.battle-aura.element-水{color:#9fe8ff}.battle-aura.element-光{color:#fff0ad}.battle-aura.element-闇{color:#c7b1f3}
+@keyframes projectile-flight{0%{opacity:0;transform:translate(-50%,-50%) scale(.45)}18%{opacity:1}100%{opacity:0;left:calc(var(--sx) + var(--dx));top:calc(var(--sy) + var(--dy));transform:translate(-50%,-50%) scale(1.1)}}
+@keyframes projectile-special{0%{opacity:0;left:var(--sx);top:var(--sy);transform:translate(-50%,-50%) scale(.25) rotate(-30deg)}35%{opacity:1}100%{opacity:0;left:calc(var(--sx) + var(--dx));top:calc(var(--sy) + var(--dy));transform:translate(-50%,-50%) scale(1.6) rotate(35deg)}}
+@keyframes party-aura{0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}35%{opacity:.95}100%{opacity:0;transform:translate(-50%,-50%) scale(1.35)}}
+@media(prefers-reduced-motion:reduce){.battle-projectile,.battle-aura{animation:none!important;opacity:.7}}
