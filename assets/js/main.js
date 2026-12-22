@@ -17,6 +17,14 @@ function renderStatus(){
   $("#player-rank").textContent=state.rank;$("#gem-count").textContent=state.gems;$("#gacha-gems").textContent=state.gems;
   $("#guild-battles").textContent=state.wins;$("#guild-summons").textContent=state.summons;$("#guild-level").textContent=state.rank;
   $("#collection-count").textContent=state.owned.length;$("#collection-total").textContent=CHARACTERS.length;
+  $("#party-count").textContent=state.party.length;
+  renderAdventure();
+}
+function renderAdventure(){
+  const status=$("#quest-log-status");
+  if(status){status.textContent=state.cleared?"踏破済み":"未踏破";status.classList.toggle("is-cleared",Boolean(state.cleared));}
+  const start=$("#start-battle");
+  if(start)start.innerHTML=state.cleared?"もう一度挑戦 <span>›</span>":"クエストに出発 <span>›</span>";
 }
 function portrait(c,size=""){return `<div class="portrait ${c.tone||""} ${size}" data-character-art="${c.id}">${renderCharacterArt(c)}</div>`;}
 function renderHome(){
@@ -43,7 +51,7 @@ function renderCharacters(){
 function navigate(screen){
   $$(".screen").forEach(el=>el.classList.toggle("active",el.dataset.screen===screen));
   $$(".nav-item").forEach(el=>el.classList.toggle("selected",el.dataset.navigate===screen));
-  if(screen==="home")renderHome();if(screen==="characters")renderCharacters();
+  if(screen==="home")renderHome();if(screen==="characters")renderCharacters();if(screen==="adventure")renderAdventure();
   if(screen==="battle"&&!battle)navigate("adventure");
   $("#main-view").focus({preventScroll:true});window.scrollTo({top:0,behavior:"smooth"});
 }
