@@ -78,7 +78,7 @@ function nextWave(){
 function renderBattle(){
   if(!battle)return;
   $("#enemy-line").innerHTML=battle.enemies.map(e=>`<div class="enemy" title="${e.name}"><span>${e.icon}</span><small style="display:block;font-size:9px;color:#fff">${Math.max(0,e.hp)} / ${e.max}</small></div>`).join("");
-  $("#battle-party").innerHTML=battle.party.map(p=>{const c=character(p.id);return `<button class="battle-unit" data-skill="${p.id}">${portrait(c)}<b>${c.name}</b><div class="hp-bar"><i style="width:${Math.max(0,p.hp/p.max*100)}%"></i></div><div class="skill-bar"><i style="width:${p.gauge}%"></i></div></button>`;}).join("");
+  $("#battle-party").innerHTML=battle.party.map(p=>{const c=character(p.id);return `<button class="battle-unit ${p.gauge>=100?"skill-ready":""}" data-skill="${p.id}" title="${p.gauge>=100?"タップしてスキル発動":"スキルゲージ"}">${portrait(c)}<b>${c.name}</b><div class="hp-bar"><i style="width:${Math.max(0,p.hp/p.max*100)}%"></i></div><div class="skill-bar"><i style="width:${p.gauge}%"></i></div><small class="skill-label">${p.gauge>=100?"SKILL READY":"SKILL"}</small></button>`;}).join("");
 }
 function attack(){
   if(!battle||battle.finished)return;
