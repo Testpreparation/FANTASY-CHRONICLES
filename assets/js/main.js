@@ -101,7 +101,7 @@ function nextWave(){
 function renderBattle(){
   if(!battle)return;
   $("#enemy-line").innerHTML=battle.enemies.map(e=>`<div class="enemy enemy-${e.id}" title="${e.name}"><div class="enemy-visual ${e.enraged?"is-enraged":""}">${renderEnemyArt(e)}</div><b class="enemy-name">${e.name}</b><div class="enemy-hp"><i style="width:${Math.max(0,e.hp/e.max*100)}%"></i></div><small class="enemy-hp-value">${Math.max(0,e.hp)} / ${e.max}</small></div>`).join("");
-  $("#battle-allies").innerHTML=battle.party.map((p,index)=>{const c=character(p.id);return `<div class="battle-figure ${p.hp<=0?"is-down":""}" data-battle-figure="${p.id}" style="--figure-order:${index}" aria-label="${c.name}"><div class="battle-figure-art">${renderCharacterArt(c)}</div><span class="battle-figure-name">${c.name}</span></div>`;}).join("");
+  $("#battle-allies").innerHTML=battle.party.map((p,index)=>{const c=character(p.id);return `<div class="battle-figure figure-${p.id} ${p.hp<=0?"is-down":""}" data-battle-figure="${p.id}" style="--figure-order:${index}" aria-label="${c.name}"><div class="battle-figure-art">${renderCharacterArt(c)}</div><span class="battle-figure-name">${c.name}</span></div>`;}).join("");
   $("#battle-party").innerHTML=battle.party.map(p=>{const c=character(p.id);return `<button class="battle-unit ${p.gauge>=100?"skill-ready":""}" data-skill="${p.id}" title="${p.gauge>=100?"タップしてスキル発動":"スキルゲージ"}">${portrait(c)}<b>${c.name}</b><div class="hp-bar"><i style="width:${Math.max(0,p.hp/p.max*100)}%"></i></div><div class="skill-bar"><i style="width:${p.gauge}%"></i></div><small class="skill-label">${p.gauge>=100?"SKILL READY":"SKILL"}</small></button>`;}).join("");
 }
 function battleFloat(target,text,type="damage"){
