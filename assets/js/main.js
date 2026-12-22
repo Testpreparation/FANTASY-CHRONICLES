@@ -1,7 +1,7 @@
 import { CHARACTERS, ENEMIES } from "./data.js";
 import { renderCharacterArt } from "./character-art.js";
 import { renderEnemyArt } from "./enemy-art.js";
-import { ELEMENTS, ELEMENT_INFO, calculateElementalDamage, getElementMultiplier, getAdvantageElement, calculateIncomingDamage, selectEnemyTargets, tickPoison } from "./battle-rules.js";
+import { ELEMENTS, ELEMENT_INFO, calculateElementalDamage, getElementMultiplier, getAdvantageElement, calculateIncomingDamage, selectEnemyTargets, tickPoison, tickBurn } from "./battle-rules.js";
 import { loadGame, saveGame, exportGame, importGame } from "./storage.js";
 import { ELEMENT_MATERIALS, getLevelUpCost, spendLevelUpResources, grantQuestRewards } from "./economy.js";
 let state=loadGame();
@@ -114,7 +114,7 @@ function createBattle(){
   battleSpeed=1;
   $("#speed-toggle").textContent="倍速：1.0x";
   battle={
-    wave:0,enemies:[],turn:0,finished:false,partyDefenseTurns:0,partyDefenseRate:1,nextActionAt:{},nextEnemyAt:Date.now()+2400,transitioning:false,
+    wave:0,enemies:[],turn:0,finished:false,partyDefenseTurns:0,partyDefenseRate:1,nextActionAt:{},nextEnemyAt:Date.now()+2400,transitioning:false,enemyWindup:null,rewardElements:[],
     party:state.party.map(id=>{
       const c=character(id);
       const level=state.levels[id]||1;
@@ -140,7 +140,8 @@ function nextWave(){
     const base=ENEMIES.find(e=>e.id===slot.id),hp=Math.round(base.hp*slot.scale);
     return Object.assign({},base,{hp,max:hp,instance:String(battle.wave)+"-"+index,entering:true,burn:null,stunTurns:0});
   });
-  battle.transitioning=false; battle.nextEnemyAt=Date.now()+2500/battleSpeed;
+  battle.rewardElements.push(...battle.enemies.map(enemy=>enemy.element).filter(Boolean));
+  battle.transitioning=false; battle.enemyWindup=null; battle.nextEnemyAt=Date.now()+2500/battleSpeed;
   battle.party.forEach((p,index)=>battle.nextActionAt[p.id]=Date.now()+700+index*260);
   $("#wave-label").textContent="WAVE "+(battle.wave+1)+" / 3";
   $("#battle-message").textContent=battle.wave===2?"遺跡の守護者が目を覚ました！":"魔物が現れた！";
@@ -173,8 +174,8 @@ function battlePulse(target,className){
   target.classList.add(className);
   setTimeout(()=>target.classList.remove(className),620);
 }
-function battleProjectile(id,kind="attack"){
-  const c=character(id),field=$(".battle-field"),source=$(`[data-battle-figure="${id}"]`),target=$(".enemy-visual");
+function battleProjectile(id,kind="attack",targetInstance=""){
+  const c=character(id),field=$(".battle-field"),source=$(`[data-battle-figure="${id}"]`),target=targetInstance?$('[data-enemy-instance="'+targetInstance+'"] .enemy-visual'):$(".enemy-visual");
   if(!c||!field||!source)return;
   const a=source.getBoundingClientRect(),b=target?.getBoundingClientRect(),f=field.getBoundingClientRect();
   const sx=a.left+a.width*.68-f.left,sy=a.top+a.height*.48-f.top;
@@ -186,8 +187,8 @@ function battleProjectile(id,kind="attack"){
   effect.setAttribute("aria-hidden","true");field.appendChild(effect);
   setTimeout(()=>effect.remove(),kind==="skill"?900:650);
 }
-function enemyTelegraph(enemyId="slime",isBossSkill=false){
-  const enemy=$(".enemy-visual");
+function enemyTelegraph(enemyId="slime",isBossSkill=false,instance=""){
+  const enemy=instance?$('[data-enemy-instance="'+instance+'"] .enemy-visual'):$(".enemy-visual");
   if(!enemy)return;
   enemy.classList.remove("is-telegraph","telegraph-slime","telegraph-wolf","telegraph-guardian","is-boss-telegraph");
   void enemy.offsetWidth;
@@ -197,8 +198,8 @@ function enemyTelegraph(enemyId="slime",isBossSkill=false){
     enemy.classList.remove("is-telegraph","telegraph-slime","telegraph-wolf","telegraph-guardian","is-boss-telegraph");
   },420);
 }
-function enemyAttackMotion(id,enemyId="slime",isBossSkill=false){
-  const field=$(".battle-field"),enemy=$(".enemy-visual"),target=$(`[data-battle-figure="${id}"]`);
+function enemyAttackMotion(id,enemyId="slime",isBossSkill=false,instance=""){
+  const field=$(".battle-field"),enemy=instance?$('[data-enemy-instance="'+instance+'"] .enemy-visual'):$(".enemy-visual"),target=$(`[data-battle-figure="${id}"]`);
   if(!field||!enemy||!target)return;
   battlePulse(enemy,"is-attacking");
   const a=enemy.getBoundingClientRect(),b=target.getBoundingClientRect(),f=field.getBoundingClientRect();
@@ -264,10 +265,10 @@ function attack(){
       const damage=calculateElementalDamage(c.atk+(level-1)*8,c.element,target.element);
       p.gauge=Math.min(100,p.gauge+18);target.hp=Math.max(0,target.hp-damage);
       const figure=$('[data-battle-figure="'+p.id+'"]'),unit=$('[data-skill="'+p.id+'"]');
-      if(figure)battlePulse(figure,"is-attacking");if(unit)battlePulse(unit,"is-attacking");
+      if(figure){battlePulse(figure,"is-attacking");battleProjectile(p.id,"attack",target.instance);}
+      if(unit)battlePulse(unit,"is-attacking");
       const enemyNode=$('[data-enemy-instance="'+target.instance+'"] .enemy-visual');
-      if(enemyNode){battlePulse(enemyNode,"is-hit");battleFloat(enemyNode,"-"+damage,getElementMultiplier(c.element,target.element)>1?"critical":"damage");}
-      if(getElementMultiplier(c.element,target.element)>1&&enemyNode)battleFloat(enemyNode,"WEAKNESS","critical");
+      if(enemyNode)battlePulse(enemyNode,"is-hit");
       changed=true;
       if(target.hp<=0){battle.enemies=battle.enemies.filter(e=>e.hp>0);battleBanner(target.name+" · DEFEATED","skill");}
     }
@@ -277,27 +278,21 @@ function attack(){
       if(!battle.transitioning){battle.transitioning=true;battleBanner("WAVE CLEAR","victory");setTimeout(()=>{if(battle&&!battle.finished){battle.wave++;nextWave();}},1150);}
       return;
     }
-    if(now>=battle.nextEnemyAt){
-      const enemy=battle.enemies[0];if(!enemy)return;
-      battle.enemies.forEach(target=>{
-        if(target.burn?.turns>0){target.hp=Math.max(0,target.hp-target.burn.damage);const node=$('[data-enemy-instance="'+target.instance+'"] .enemy-visual');if(node)battleFloat(node,"-"+target.burn.damage,"critical");target.burn.turns--;if(!target.burn.turns)target.burn=null;}
-      });
-      battle.enemies=battle.enemies.filter(target=>target.hp>0);
-      if(!battle.enemies.length){if(battle.wave>=2){winBattle();return;}battle.transitioning=true;setTimeout(()=>{if(battle&&!battle.finished){battle.wave++;nextWave();}},900);return;}
-      const active=battle.enemies[0];
-      if(active.stunTurns>0){active.stunTurns--;battleFloat($('[data-enemy-instance="'+active.instance+'"] .enemy-visual'),"STUN","critical");}
-      else{
-        const standing=battle.party.filter(p=>p.hp>0),bossSkill=active.id==="guardian"&&battle.turn%3===2;
+    if(battle.enemyWindup&&now>=battle.enemyWindup.resolvesAt){
+      const windup=battle.enemyWindup;
+      const active=battle.enemies.find(enemy=>enemy.instance===windup.instance&&enemy.hp>0);
+      battle.enemyWindup=null;
+      if(active){
+        const standing=battle.party.filter(p=>p.hp>0),bossSkill=windup.bossSkill;
         const indexes=selectEnemyTargets(active.id,standing.map((_,i)=>i),battle.turn,bossSkill);
         const targets=indexes.map(i=>standing[i]).filter(Boolean);
-        enemyTelegraph(active.id,bossSkill);battleBanner(bossSkill?"GUARDIAN · STARFALL":"ENEMY · ATTACK",bossSkill?"boss":"enemy-attack");
         targets.forEach(p=>{
           const c=character(p.id),level=state.levels[p.id]||1;
           const multiplier=(bossSkill?1.55:active.id==="wolf"?.8:active.id==="slime"?.88:1)*(active.enraged?1.2:1);
           const damage=calculateIncomingDamage(active.atk,c.def+(level-1)*5,multiplier,battle.partyDefenseTurns>0?battle.partyDefenseRate:1);
           p.hp=Math.max(0,p.hp-damage);
           if(active.id==="slime"&&p.hp>0)p.poison={turns:2,damage:Math.max(8,Math.round(p.max*.035))};
-          setTimeout(()=>enemyAttackMotion(p.id,active.id,bossSkill),220);
+          enemyAttackMotion(p.id,active.id,bossSkill,active.instance);
           const unit=$('[data-skill="'+p.id+'"]'),figure=$('[data-battle-figure="'+p.id+'"]');
           if(unit){battlePulse(unit,"is-hit");battleFloat(unit,"-"+damage,"received");}
           if(figure){battlePulse(figure,"is-hit");battleFloat(figure,"-"+damage,"received");}
@@ -306,9 +301,32 @@ function attack(){
         if(battle.partyDefenseTurns>0){battle.partyDefenseTurns--;if(!battle.partyDefenseTurns)battle.partyDefenseRate=1;}
         battle.turn++;
         battle.party.forEach(p=>{const tick=tickPoison(p);p.hp=tick.hp;p.poison=tick.poison;if(tick.damage){const unit=$('[data-skill="'+p.id+'"]');if(unit)battleFloat(unit,"-"+tick.damage,"received");}});
+        renderBattle();
+        if(battle.party.every(p=>p.hp<=0)){loseBattle();return;}
+        battle.nextEnemyAt=now+(active.id==="guardian"?3100:2600)/battleSpeed;
       }
-      battle.nextEnemyAt=now+(active.id==="guardian"?3100:2600)/battleSpeed;
-      renderBattle();if(battle.party.every(p=>p.hp<=0)){loseBattle();return;}
+    }else if(!battle.enemyWindup&&now>=battle.nextEnemyAt){
+      battle.enemies.forEach(enemy=>{
+        const tick=tickBurn(enemy);enemy.hp=tick.hp;enemy.burn=tick.burn;
+        if(tick.damage){const node=$('[data-enemy-instance="'+enemy.instance+'"] .enemy-visual');if(node)battleFloat(node,"-"+tick.damage,"critical");}
+      });
+      battle.enemies=battle.enemies.filter(enemy=>enemy.hp>0);
+      if(!battle.enemies.length){
+        if(battle.wave>=2){winBattle();return;}
+        if(!battle.transitioning){battle.transitioning=true;renderBattle();battleBanner("WAVE CLEAR","victory");setTimeout(()=>{if(battle&&!battle.finished){battle.wave++;nextWave();}},900);}
+        return;
+      }
+      const active=battle.enemies[0];
+      if(active.stunTurns>0){
+        active.stunTurns--;battleFloat($('[data-enemy-instance="'+active.instance+'"] .enemy-visual'),"STUN","critical");
+        battle.nextEnemyAt=now+1400/battleSpeed;
+      }else{
+        const bossSkill=active.id==="guardian"&&battle.turn%3===2;
+        enemyTelegraph(active.id,bossSkill,active.instance);
+        battleBanner(bossSkill?"GUARDIAN · STARFALL":"ENEMY · ATTACK",bossSkill?"boss":"enemy-attack");
+        battle.enemyWindup={instance:active.instance,bossSkill,resolvesAt:now+520/battleSpeed};
+      }
+      renderBattle();
     }
   }finally{battleTickBusy=false;}
 }
@@ -372,7 +390,7 @@ function useSkill(id){
   const skillTargetRemains=Boolean(skillTarget&&battle.enemies.includes(skillTarget));
   const skillLabel=c.skill+(elementalNotes.length?" · "+elementalNotes.join(" / "):"");
   battleBanner(skillLabel,c.role==="タンク"?"boss":"skill");
-  if(skillDamage>0&&skillTargetRemains)battleProjectile(id,"skill");
+  if(skillDamage>0&&skillTargetRemains)battleProjectile(id,"skill",skillTarget.instance);
   else if(skillDamage>0)battleBanner("ENEMY DOWN","skill");
   else {const field=$(".battle-field"),figure=$(`[data-battle-figure="${id}"]`);if(field&&figure){const aura=document.createElement("span");aura.className=`battle-aura element-${c.element}`;aura.setAttribute("aria-hidden","true");figure.appendChild(aura);setTimeout(()=>aura.remove(),850);}}
   battlePulse($(`[data-skill="${id}"]`),"is-skill");battlePulse($(`[data-battle-figure="${id}"]`),"is-skill");
@@ -387,7 +405,7 @@ function useSkill(id){
     if(figure)battleFloat(figure,"CLEANSE","healing");
   });
   if(skillDamage>0&&skillTargetRemains){
-    const enemy=$(".enemy-visual");
+    const enemy=$('[data-enemy-instance="'+skillTarget.instance+'"] .enemy-visual');
     if(enemy){battlePulse(enemy,"is-hit");battleFloat(enemy,"-"+skillDamage,"critical");if(getElementMultiplier(c.element,skillTarget.element)>1)battleFloat(enemy,"WEAKNESS!","critical");}
   }
 }
@@ -420,7 +438,7 @@ function showDefeatPose(){
 function winBattle(){
   finishBattle("勝利！星の光が仲間を包み込む。","victory");
   showVictoryPose();
-  state.wins++;state.gems+=100;state.resources=grantQuestRewards(state.resources,ENEMIES.map(enemy=>enemy.element));state.exp+=50;state.rank=1+Math.floor(state.exp/200);state.cleared=true;persist();
+  state.wins++;state.gems+=100;state.resources=grantQuestRewards(state.resources,[...new Set(battle.rewardElements)]);state.exp+=50;state.rank=1+Math.floor(state.exp/200);state.cleared=true;persist();
   setTimeout(()=>battleResultDialog("victory"),650);
 }
 function loseBattle(){

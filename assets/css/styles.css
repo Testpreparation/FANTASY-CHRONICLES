@@ -499,3 +499,15 @@
 .enemy-line{left:39%;right:2%;justify-content:center;gap:clamp(7px,2.2vw,24px)}
 .enemy.is-entering{animation-delay:calc(var(--enemy-order,0) * .16s)}
 @media(max-width:600px){.enemy-line{left:39%;right:1%;bottom:58px;gap:5px}.battle-allies{width:39%}}
+
+/* Distinct anticipation, impact and recovery beats for every enemy attack. */
+.enemy-visual.is-telegraph{z-index:4}
+.enemy-visual.is-telegraph:before{content:"";position:absolute;inset:8% 12%;border-radius:50%;background:radial-gradient(ellipse,#fff1c966,transparent 68%);pointer-events:none;animation:enemy-charge .52s ease-out both}
+.enemy-visual.is-attacking{z-index:5}
+.enemy-strike{filter:drop-shadow(0 0 8px #ffb18d)}
+.battle-figure.is-hit .battle-figure-art{animation:party-impact .34s ease-out}
+.battle-figure.is-attacking .battle-figure-art{animation:party-lunge .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes enemy-charge{0%{opacity:0;transform:scale(.55)}65%{opacity:1;transform:scale(1.12)}100%{opacity:.55;transform:scale(1)}}
+@keyframes party-impact{0%,100%{transform:translateX(0);filter:brightness(1)}25%{transform:translateX(-7px);filter:brightness(1.8)}55%{transform:translateX(4px);filter:brightness(1.25)}}
+@keyframes party-lunge{0%,100%{transform:translateX(0) scale(1)}35%{transform:translateX(13px) scale(1.04)}72%{transform:translateX(-3px) scale(.99)}}
+@media(prefers-reduced-motion:reduce){.enemy-visual.is-telegraph:before,.battle-figure.is-hit .battle-figure-art,.battle-figure.is-attacking .battle-figure-art{animation:none!important}}

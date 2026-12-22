@@ -37,6 +37,12 @@ export function selectEnemyTargets(enemyId,standingIndexes,turn,bossSkill=false)
   if(enemyId==="guardian"&&bossSkill)return [...standingIndexes];
   return rotated.slice(0,2);
 }
+export function tickBurn(enemy){
+  if(!enemy||enemy.hp<=0||!enemy.burn?.turns)return {hp:enemy?.hp??0,burn:null,damage:0};
+  const damage=Math.min(enemy.hp,Math.max(0,Math.floor(Number(enemy.burn.damage)||0)));
+  const turns=Math.max(0,Math.floor(Number(enemy.burn.turns)||0)-1);
+  return {hp:Math.max(0,enemy.hp-damage),burn:turns>0?{...enemy.burn,turns}:null,damage};
+}
 export function tickPoison(unit){
   if(!unit||unit.hp<=0||!unit.poison?.turns)return {hp:unit?.hp??0,poison:null,damage:0};
   const damage=Math.min(unit.hp,Math.max(0,Math.floor(Number(unit.poison.damage)||0)));

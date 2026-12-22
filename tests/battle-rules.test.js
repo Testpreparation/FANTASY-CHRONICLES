@@ -10,7 +10,8 @@ import {
   calculateElementalDamage,
   calculateIncomingDamage,
   selectEnemyTargets,
-  tickPoison
+  tickPoison,
+  tickBurn
 } from "../assets/js/battle-rules.js";
 
 test("elemental triangle gives 25% advantage and 20% disadvantage",()=>{
@@ -134,4 +135,12 @@ test("seven starting heroes have unique elemental ultimate descriptions",()=>{
   assert.match(byElement["水"].skillText,/毒|TP/);
   assert.match(byElement["光"].skillText,/回復/);
   assert.match(byElement["闇"].skillText,/吸収/);
+});
+
+test("burn deals damage for its remaining turns and then expires",()=>{
+  const first=tickBurn({hp:100,burn:{turns:2,damage:25}});
+  assert.deepEqual(first,{hp:75,burn:{turns:1,damage:25},damage:25});
+  assert.deepEqual(tickBurn({hp:first.hp,burn:first.burn}),{hp:50,burn:null,damage:25});
+  assert.deepEqual(tickBurn({hp:10,burn:{turns:3,damage:25}}),{hp:0,burn:{turns:2,damage:25},damage:10});
+  assert.deepEqual(tickBurn({hp:0,burn:{turns:2,damage:25}}),{hp:0,burn:null,damage:0});
 });
