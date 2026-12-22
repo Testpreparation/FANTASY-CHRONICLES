@@ -191,6 +191,21 @@ function battlePulse(target,className){
   target.classList.add(className);
   setTimeout(()=>target.classList.remove(className),620);
 }
+function battleEnemyDefeat(instance){
+  const field=$(".battle-field"),enemy=$('[data-enemy-instance="'+instance+'"]');
+  if(!field||!enemy)return;
+  const bounds=enemy.getBoundingClientRect(),stage=field.getBoundingClientRect();
+  const ghost=enemy.cloneNode(true);
+  ghost.classList.remove("is-entering");
+  ghost.classList.add("enemy-defeat-ghost");
+  ghost.removeAttribute("data-enemy-instance");
+  ghost.style.left=(bounds.left-stage.left)+"px";
+  ghost.style.top=(bounds.top-stage.top)+"px";
+  ghost.style.width=bounds.width+"px";
+  ghost.style.height=bounds.height+"px";
+  field.appendChild(ghost);
+  setTimeout(()=>ghost.remove(),760);
+}
 function battleProjectile(id,kind="attack",targetInstance=""){
   const c=character(id),field=$(".battle-field"),source=$(`[data-battle-figure="${id}"]`),target=targetInstance?$('[data-enemy-instance="'+targetInstance+'"] .enemy-visual'):$(".enemy-visual");
   if(!c||!field||!source)return;
@@ -288,7 +303,7 @@ function attack(){
       partyAttackEffects.push({id:p.id,instance:target.instance,damage,weak:getElementMultiplier(c.element,target.element)>1});
       updateBossPhase(target);
       changed=true;
-      if(target.hp<=0){battle.enemies=battle.enemies.filter(e=>e.hp>0);battleBanner(target.name+" · DEFEATED","skill");}
+      if(target.hp<=0){battleEnemyDefeat(target.instance);battle.enemies=battle.enemies.filter(e=>e.hp>0);battleBanner(target.name+" · DEFEATED","skill");}
     }
     if(changed){
       renderBattle();
@@ -336,7 +351,7 @@ function attack(){
     }else if(!battle.enemyWindup&&now>=battle.nextEnemyAt){
       battle.enemies.forEach(enemy=>{
         const tick=tickBurn(enemy);enemy.hp=tick.hp;enemy.burn=tick.burn;updateBossPhase(enemy);
-        if(tick.damage){const node=$('[data-enemy-instance="'+enemy.instance+'"] .enemy-visual');if(node)battleFloat(node,"-"+tick.damage,"critical");}
+        if(tick.damage){const node=$('[data-enemy-instance="'+enemy.instance+'"] .enemy-visual');if(node)battleFloat(node,"-"+tick.damage,"critical");if(enemy.hp<=0)battleEnemyDefeat(enemy.instance);}
       });
       battle.enemies=battle.enemies.filter(enemy=>enemy.hp>0);
       if(!battle.enemies.length){
@@ -417,6 +432,7 @@ function useSkill(id){
     updateBossPhase(skillTarget);
   }
   $("#battle-message").textContent=`${c.name}の「${c.skill}」！`;
+  if(skillTarget&&skillTarget.hp<=0)battleEnemyDefeat(skillTarget.instance);
   battle.enemies=battle.enemies.filter(e=>e.hp>0);
   if(!battle.enemies.length){
     battle.wave++;
