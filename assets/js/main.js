@@ -128,35 +128,45 @@ function attack(){
   if(!battle||battle.finished)return;
   const alive=battle.party.filter(p=>p.hp>0);
   if(!alive.length){loseBattle();return;}
+  const target=battle.enemies[0];
+  let totalDamage=0;
+  const attacked=[];
   alive.forEach(p=>{
     p.gauge=Math.min(100,p.gauge+25);
-    const c=character(p.id);const target=battle.enemies[0];
-    const unit=$(`[data-skill="${p.id}"]`);
-    if(unit)battlePulse(unit,"is-attacking");
-    if(target){
-      const damage=c.atk+(state.levels[p.id]||1)*8;
-      target.hp-=damage;
-      const enemy=$(".enemy-visual");
-      if(enemy){battlePulse(enemy,"is-hit");battleFloat(enemy,"-"+damage);}
-    }
+    const c=character(p.id);
+    const damage=c.atk+(state.levels[p.id]||1)*8;
+    if(target){target.hp-=damage;totalDamage+=damage;}
+    attacked.push(p.id);
   });
   battle.enemies=battle.enemies.filter(e=>e.hp>0);
+  const incoming=[];
+  if(battle.enemies.length&&battle.turn%2===1){
+    battle.party.forEach(p=>{
+      if(p.hp<=0)return;
+      const damage=battle.enemies[0].atk;
+      p.hp=Math.max(0,p.hp-damage);
+      incoming.push({id:p.id,damage});
+    });
+  }
+  battle.turn++;
   if(!battle.enemies.length){
     battle.wave++;
     if(battle.wave>=3){winBattle();return;}
-    nextWave();return;
+    nextWave();
+  }else{
+    renderBattle();
   }
-  if(battle.turn%2===1){
-    battle.party.forEach(p=>{
-      if(p.hp>0){
-        const damage=battle.enemies[0].atk;
-        p.hp=Math.max(0,p.hp-damage);
-        const unit=$(`[data-skill="${p.id}"]`);
-        if(unit){battlePulse(unit,"is-hit");battleFloat(unit,"-"+damage,"received");}
-      }
-    });
+  attacked.forEach(id=>battlePulse($(`[data-skill="${id}"]`),"is-attacking"));
+  if(battle.enemies.length&&totalDamage>0){
+    const enemy=$(".enemy-visual");
+    if(enemy){battlePulse(enemy,"is-hit");battleFloat(enemy,"-"+totalDamage);}
+  }else if(totalDamage>0){
+    battleBanner("ENEMY DOWN","skill");
   }
-  battle.turn++;renderBattle();
+  incoming.forEach(hit=>{
+    const unit=$(`[data-skill="${hit.id}"]`);
+    if(unit){battlePulse(unit,"is-hit");battleFloat(unit,"-"+hit.damage,"received");}
+  });
   if(battle.party.every(p=>p.hp<=0))loseBattle();
 }
 function useSkill(id){
@@ -165,35 +175,29 @@ function useSkill(id){
   if(!p||p.gauge<100||p.hp<=0)return;
   const c=character(id);
   p.gauge=0;
-  const unit=$(`[data-skill="${id}"]`);
-  if(unit)battlePulse(unit,"is-skill");
-  battleBanner(c.skill,"skill");
+  const healed=[];
+  let skillDamage=0;
   if(c.role==="ヒーラー"){
     battle.party.forEach(x=>{
       const before=x.hp;
       x.hp=Math.min(x.max,x.hp+Math.round(x.max*.32));
-      const healed=x.hp-before;
-      if(healed>0)battleFloat($(`[data-skill="${x.id}"]`),"+ "+healed,"healing");
+      if(x.hp>before)healed.push({id:x.id,amount:x.hp-before});
     });
   }else if(c.role==="タンク"){
-    const selfBefore=p.hp;
+    const before=p.hp;
     p.hp=Math.min(p.max,p.hp+Math.round(p.max*.25));
-    if(p.hp>selfBefore)battleFloat(unit,"+ "+(p.hp-selfBefore),"healing");
+    if(p.hp>before)healed.push({id:p.id,amount:p.hp-before});
     battle.party.forEach(x=>{
       if(x.id===id)return;
-      const before=x.hp;
+      const old=x.hp;
       x.hp=Math.min(x.max,x.hp+Math.round(x.max*.08));
-      if(x.hp>before)battleFloat($(`[data-skill="${x.id}"]`),"+ "+(x.hp-before),"healing");
+      if(x.hp>old)healed.push({id:x.id,amount:x.hp-old});
     });
   }else if(c.role==="サポーター"){
     battle.party.forEach(x=>x.gauge=Math.min(100,x.gauge+20));
-  }else{
-    if(battle.enemies[0]){
-      const damage=Math.round(c.atk*2.8);
-      battle.enemies[0].hp-=damage;
-      const enemy=$(".enemy-visual");
-      if(enemy){battlePulse(enemy,"is-hit");battleFloat(enemy,"-"+damage,"critical");}
-    }
+  }else if(battle.enemies[0]){
+    skillDamage=Math.round(c.atk*2.8);
+    battle.enemies[0].hp-=skillDamage;
   }
   $("#battle-message").textContent=`${c.name}の「${c.skill}」！`;
   battle.enemies=battle.enemies.filter(e=>e.hp>0);
@@ -203,6 +207,16 @@ function useSkill(id){
     nextWave();
   }else{
     renderBattle();
+  }
+  battleBanner(c.skill,"skill");
+  battlePulse($(`[data-skill="${id}"]`),"is-skill");
+  healed.forEach(item=>{
+    const unit=$(`[data-skill="${item.id}"]`);
+    if(unit)battleFloat(unit,"+ "+item.amount,"healing");
+  });
+  if(skillDamage>0){
+    const enemy=$(".enemy-visual");
+    if(enemy){battlePulse(enemy,"is-hit");battleFloat(enemy,"-"+skillDamage,"critical");}
   }
 }
 function startAuto(){stopAuto();if(auto)autoTimer=setInterval(attack,1800);}
