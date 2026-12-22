@@ -114,6 +114,19 @@ function battlePulse(target,className){
   target.classList.add(className);
   setTimeout(()=>target.classList.remove(className),620);
 }
+function battleProjectile(id,kind="attack"){
+  const c=character(id),field=$(".battle-field"),source=$(`[data-battle-figure="${id}"]`),target=$(".enemy-visual");
+  if(!c||!field||!source)return;
+  const a=source.getBoundingClientRect(),b=target?.getBoundingClientRect(),f=field.getBoundingClientRect();
+  const sx=a.left+a.width*.68-f.left,sy=a.top+a.height*.48-f.top;
+  const tx=b?b.left+b.width*.5-f.left:f.width*.72,ty=b?b.top+b.height*.48-f.top:f.height*.48;
+  const effect=document.createElement("span");
+  effect.className=`battle-projectile element-${c.element} role-${c.role==="アタッカー"?"attacker":c.role==="ヒーラー"?"healer":c.role==="タンク"?"tank":"support"} ${kind==="skill"?"is-special":""}`;
+  effect.style.setProperty("--sx",`${sx}px`);effect.style.setProperty("--sy",`${sy}px`);
+  effect.style.setProperty("--dx",`${tx-sx}px`);effect.style.setProperty("--dy",`${ty-sy}px`);
+  effect.setAttribute("aria-hidden","true");field.appendChild(effect);
+  setTimeout(()=>effect.remove(),kind==="skill"?900:650);
+}
 function battleBanner(text,type="skill"){
   const field=$(".battle-field");
   if(!field)return;
@@ -157,7 +170,7 @@ function attack(){
   }else{
     renderBattle();
   }
-  attacked.forEach(id=>{battlePulse($(`[data-skill="${id}"]`),"is-attacking");battlePulse($(`[data-battle-figure="${id}"]`),"is-attacking");});
+  attacked.forEach(id=>{battlePulse($(`[data-skill="${id}"]`),"is-attacking");battlePulse($(`[data-battle-figure="${id}"]`),"is-attacking");battleProjectile(id);});
   if(battle.enemies.length&&totalDamage>0){
     const enemy=$(".enemy-visual");
     if(enemy){battlePulse(enemy,"is-hit");battleFloat(enemy,"-"+totalDamage);}
@@ -210,6 +223,8 @@ function useSkill(id){
     renderBattle();
   }
   battleBanner(c.skill,"skill");
+  if(skillDamage>0)battleProjectile(id,"skill");
+  else {const field=$(".battle-field"),figure=$(`[data-battle-figure="${id}"]`);if(field&&figure){const aura=document.createElement("span");aura.className=`battle-aura element-${c.element}`;aura.setAttribute("aria-hidden","true");figure.appendChild(aura);setTimeout(()=>aura.remove(),850);}}
   battlePulse($(`[data-skill="${id}"]`),"is-skill");battlePulse($(`[data-battle-figure="${id}"]`),"is-skill");
   healed.forEach(item=>{
     const unit=$(`[data-skill="${item.id}"]`);
