@@ -416,3 +416,11 @@
 .battle-unit:has(.status-label.poison){border-color:#a6c77a;box-shadow:0 0 0 1px #a6c77a55,0 5px 16px #76614b0c}
 @media(max-width:600px){.status-label.poison{font-size:6px;letter-spacing:0}}
 @media(prefers-reduced-motion:reduce){.status-label{animation:none!important}}
+
+
+/* Tactical battle information: elemental affinity and party guard status */
+.enemy-element{display:block;font-size:8px;line-height:1.35;color:#fff8df;text-shadow:0 1px 3px #425147;white-space:nowrap}
+.unit-status{display:flex;min-height:10px;flex-direction:column;align-items:center;gap:1px}
+.status-label.defense{color:#4f91a6;text-shadow:0 1px 0 #fff;font-size:8px}
+.battle-unit:has(.status-label.defense){border-color:#a8d1d8}
+@media(max-width:600px){.enemy-element{font-size:7px}.status-label.defense{font-size:6px}}

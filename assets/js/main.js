@@ -1,6 +1,7 @@
 import { CHARACTERS, ENEMIES } from "./data.js";
 import { renderCharacterArt } from "./character-art.js";
 import { renderEnemyArt } from "./enemy-art.js";
+import { calculateElementalDamage, getElementMultiplier, getAdvantageElement, calculateIncomingDamage, selectEnemyTargets, tickPoison } from "./battle-rules.js";
 import { loadGame, saveGame, exportGame, importGame } from "./storage.js";
 let state=loadGame();
 let battle=null;
@@ -73,12 +74,12 @@ function showCharacter(id){
 }
 function createBattle(){
   battle={
-    wave:0,enemies:[],turn:0,finished:false,
+    wave:0,enemies:[],turn:0,finished:false,partyDefenseTurns:0,partyDefenseRate:1,
     party:state.party.map(id=>{
       const c=character(id);
       const level=state.levels[id]||1;
       const max=c.hp+(level-1)*35;
-      return {id,hp:max,max,gauge:0};
+      return {id,hp:max,max,gauge:0,poison:null};
     })
   };
   $("#battle-action").disabled=false;
@@ -100,9 +101,9 @@ function nextWave(){
 }
 function renderBattle(){
   if(!battle)return;
-  $("#enemy-line").innerHTML=battle.enemies.map(e=>`<div class="enemy enemy-${e.id}" title="${e.name}"><div class="enemy-visual ${e.enraged?"is-enraged":""}">${renderEnemyArt(e)}</div><b class="enemy-name">${e.name}</b><div class="enemy-hp"><i style="width:${Math.max(0,e.hp/e.max*100)}%"></i></div><small class="enemy-hp-value">${Math.max(0,e.hp)} / ${e.max}</small></div>`).join("");
+  $("#enemy-line").innerHTML=battle.enemies.map(e=>`<div class="enemy enemy-${e.id}" title="${e.name}"><div class="enemy-visual ${e.enraged?"is-enraged":""}">${renderEnemyArt(e)}</div><b class="enemy-name">${e.name}</b><small class="enemy-element">属性 ${e.element||"無"} · 弱点 ${getAdvantageElement(e.element)||"なし"}</small><div class="enemy-hp"><i style="width:${Math.max(0,e.hp/e.max*100)}%"></i></div><small class="enemy-hp-value">${Math.max(0,e.hp)} / ${e.max}</small></div>`).join("");
   $("#battle-allies").innerHTML=battle.party.map((p,index)=>{const c=character(p.id);return `<div class="battle-figure figure-${p.id} ${p.hp<=0?"is-down":""}" data-battle-figure="${p.id}" style="--figure-order:${index}" aria-label="${c.name}"><div class="battle-figure-art">${renderCharacterArt(c)}</div><span class="battle-figure-name">${c.name}</span></div>`;}).join("");
-  $("#battle-party").innerHTML=battle.party.map(p=>{const c=character(p.id);return `<button class="battle-unit ${p.gauge>=100?"skill-ready":""}" data-skill="${p.id}" title="${p.gauge>=100?"タップしてスキル発動":"スキルゲージ"}">${portrait(c)}<b>${c.name}</b><div class="hp-bar"><i style="width:${Math.max(0,p.hp/p.max*100)}%"></i></div><div class="skill-bar"><i style="width:${p.gauge}%"></i></div><small class="skill-label">${p.gauge>=100?"SKILL READY":"SKILL"}</small>${p.poison?.turns>0?'<small class="status-label poison">POISON · '+p.poison.turns+'</small>':''}</button>`;}).join("");
+  $("#battle-party").innerHTML=battle.party.map(p=>{const c=character(p.id);return `<button class="battle-unit ${p.gauge>=100?"skill-ready":""}" data-skill="${p.id}" title="${p.gauge>=100?"タップしてスキル発動":"スキルゲージ"}">${portrait(c)}<b>${c.name}</b><div class="hp-bar"><i style="width:${Math.max(0,p.hp/p.max*100)}%"></i></div><div class="skill-bar"><i style="width:${p.gauge}%"></i></div><small class="skill-label">${p.gauge>=100?"SKILL READY":"SKILL"}</small><span class="unit-status">${p.poison?.turns>0?'<small class="status-label poison">POISON · '+p.poison.turns+'</small>':''}${battle.partyDefenseTurns>0?'<small class="status-label defense">DEF UP · '+battle.partyDefenseTurns+'</small>':''}</span></button>`;}).join("");
 }
 function battleFloat(target,text,type="damage"){
   if(!target)return;
@@ -201,12 +202,10 @@ function attack(){
   if(!battle||battle.finished)return;
   const poisonTicks=[];
   battle.party.forEach(p=>{
-    if(p.hp<=0||!p.poison?.turns)return;
-    const damage=Math.min(p.hp,p.poison.damage);
-    p.hp=Math.max(0,p.hp-damage);
-    p.poison.turns--;
-    if(p.poison.turns<=0)p.poison=null;
-    poisonTicks.push({id:p.id,damage});
+    const tick=tickPoison(p);
+    p.hp=tick.hp;
+    p.poison=tick.poison;
+    if(tick.damage)poisonTicks.push({id:p.id,damage:tick.damage});
   });
   if(battle.party.every(p=>p.hp<=0)){
     renderBattle();
@@ -217,11 +216,17 @@ function attack(){
   if(!alive.length){loseBattle();return;}
   const target=battle.enemies[0];
   let totalDamage=0;
+  let weaknessHits=0;
+  let resistedHits=0;
   const attacked=[];
   alive.forEach(p=>{
     p.gauge=Math.min(100,p.gauge+25);
     const c=character(p.id);
-    const damage=c.atk+(state.levels[p.id]||1)*8;
+    const baseDamage=c.atk+(state.levels[p.id]||1)*8;
+    const damage=calculateElementalDamage(baseDamage,c.element,target?.element);
+    const affinity=getElementMultiplier(c.element,target?.element);
+    if(affinity>1)weaknessHits++;
+    else if(affinity<1)resistedHits++;
     if(target){target.hp-=damage;totalDamage+=damage;}
     attacked.push(p.id);
   });
@@ -238,21 +243,18 @@ function attack(){
   const bossSkill=Boolean(counterEnemy?.id==="guardian"&&battle.turn%4===1);
   if(counterEnemy&&battle.turn%2===1){
     const standing=battle.party.filter(p=>p.hp>0);
-    const rotation=Math.floor(battle.turn/2)%Math.max(standing.length,1);
-    let targets=standing;
-    if(counterEnemy.id==="slime")targets=standing.length?[standing[rotation]]:[];
-    else if(counterEnemy.id==="wolf"||counterEnemy.id==="guardian"&&!bossSkill){
-      targets=standing.slice(rotation).concat(standing.slice(0,rotation)).slice(0,Math.min(2,standing.length));
-    }
+    const targetIndexes=selectEnemyTargets(counterEnemy.id,standing.map((_,index)=>index),battle.turn,bossSkill);
+    const targets=targetIndexes.map(index=>standing[index]).filter(Boolean);
     const multiplier=(bossSkill?1.65:counterEnemy.id==="wolf"?.82:counterEnemy.id==="slime"?.9:1)*(counterEnemy.enraged?1.25:1);
     targets.forEach(p=>{
-      const damage=Math.round(counterEnemy.atk*multiplier);
+      const c=character(p.id);
+      const level=state.levels[p.id]||1;
+      const damage=calculateIncomingDamage(counterEnemy.atk,c.def+(level-1)*5,multiplier,battle.partyDefenseTurns>0?battle.partyDefenseRate:1);
       p.hp=Math.max(0,p.hp-damage);
-      if(counterEnemy.id==="slime"&&p.hp>0){
-        p.poison={turns:2,damage:Math.max(8,Math.round(p.max*.04))};
-      }
+      if(counterEnemy.id==="slime"&&p.hp>0)p.poison={turns:2,damage:Math.max(8,Math.round(p.max*.04))};
       incoming.push({id:p.id,damage,enemyId:counterEnemy.id,bossSkill,poisoned:counterEnemy.id==="slime"&&p.hp>0});
     });
+    if(incoming.length&&battle.partyDefenseTurns>0)battle.partyDefenseTurns--;
   }
   battle.turn++;
   if(!battle.enemies.length){
@@ -265,7 +267,7 @@ function attack(){
   attacked.forEach(id=>{battlePulse($(`[data-skill="${id}"]`),"is-attacking");battlePulse($(`[data-battle-figure="${id}"]`),"is-attacking");battleProjectile(id);});
   if(battle.enemies.length&&totalDamage>0){
     const enemy=$(".enemy-visual");
-    if(enemy){battlePulse(enemy,"is-hit");battleFloat(enemy,"-"+totalDamage);}
+    if(enemy){battlePulse(enemy,"is-hit");battleFloat(enemy,"-"+totalDamage);if(weaknessHits)battleFloat(enemy,"WEAK ×"+weaknessHits,"critical");if(resistedHits)battleFloat(enemy,"RESIST ×"+resistedHits,"received");}
   }else if(totalDamage>0){
     battleBanner("ENEMY DOWN","skill");
   }
@@ -315,10 +317,14 @@ function useSkill(id){
       x.hp=Math.min(x.max,x.hp+Math.round(x.max*.08));
       if(x.hp>old)healed.push({id:x.id,amount:x.hp-old});
     });
+    battle.partyDefenseTurns=2;
+    battle.partyDefenseRate=.65;
   }else if(c.role==="サポーター"){
     battle.party.forEach(x=>x.gauge=Math.min(100,x.gauge+20));
+    battle.partyDefenseTurns=Math.max(battle.partyDefenseTurns,2);
+    battle.partyDefenseRate=Math.min(battle.partyDefenseRate||1,.78);
   }else if(battle.enemies[0]){
-    skillDamage=Math.round(c.atk*2.8);
+    skillDamage=calculateElementalDamage(c.atk*2.8,c.element,battle.enemies[0].element);
     battle.enemies[0].hp-=skillDamage;
   }
   $("#battle-message").textContent=`${c.name}の「${c.skill}」！`;
@@ -331,6 +337,8 @@ function useSkill(id){
     renderBattle();
   }
   battleBanner(c.skill,"skill");
+  if(c.role==="タンク")battleBanner("PARTY DEFENSE UP","boss");
+  if(c.role==="サポーター")battleBanner("AQUA VEIL · DEFENSE UP","skill");
   if(skillDamage>0)battleProjectile(id,"skill");
   else {const field=$(".battle-field"),figure=$(`[data-battle-figure="${id}"]`);if(field&&figure){const aura=document.createElement("span");aura.className=`battle-aura element-${c.element}`;aura.setAttribute("aria-hidden","true");figure.appendChild(aura);setTimeout(()=>aura.remove(),850);}}
   battlePulse($(`[data-skill="${id}"]`),"is-skill");battlePulse($(`[data-battle-figure="${id}"]`),"is-skill");
@@ -346,7 +354,7 @@ function useSkill(id){
   });
   if(skillDamage>0){
     const enemy=$(".enemy-visual");
-    if(enemy){battlePulse(enemy,"is-hit");battleFloat(enemy,"-"+skillDamage,"critical");}
+    if(enemy){battlePulse(enemy,"is-hit");battleFloat(enemy,"-"+skillDamage,"critical");if(getElementMultiplier(c.element,battle.enemies[0]?.element)>1)battleFloat(enemy,"WEAKNESS!","critical");}
   }
 }
 function startAuto(){stopAuto();if(auto)autoTimer=setInterval(attack,1800);}

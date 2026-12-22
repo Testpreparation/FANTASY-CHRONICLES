@@ -1,14 +1,14 @@
 export const CHARACTERS = [
-  {id:"luna",name:"ルナ",title:"星詠みの少女",image:"./assets/images/characters/luna-portrait.webp",role:"ヒーラー",rarity:3,element:"光",icon:"✧",tone:"",hp:980,atk:125,def:85,skill:"星の祈り",skillText:"味方全体のHPを回復する。",},
+  {id:"luna",name:"ルナ",title:"星詠みの少女",image:"./assets/images/characters/luna-portrait.webp",role:"ヒーラー",rarity:3,element:"光",icon:"✧",tone:"",hp:980,atk:125,def:85,skill:"星の祈り",skillText:"味方全体のHPを回復し、毒状態を解除する。",},
   {id:"kael",name:"カイル",title:"黎明の剣士",image:"./assets/images/characters/kael-portrait.webp",role:"アタッカー",rarity:3,element:"火",icon:"⚔",tone:"gold",hp:1120,atk:210,def:95,skill:"ブレイジングエッジ",skillText:"敵単体に大ダメージを与える。"},
-  {id:"sylph",name:"シルフ",title:"風渡りの弓使い",image:"./assets/images/characters/sylph-portrait.webp",role:"アタッカー",rarity:2,element:"風",icon:"➶",tone:"green",hp:870,atk:175,def:70,skill:"テンペストアロー",skillText:"敵全体に風属性ダメージ。"},
-  {id:"mira",name:"ミラ",title:"水鏡の魔導士",image:"./assets/images/characters/mira-portrait.webp",role:"サポーター",rarity:2,element:"水",icon:"❋",tone:"blue",hp:920,atk:145,def:80,skill:"アクアベール",skillText:"味方全体の防御力を上げる。"},
-  {id:"noct",name:"ノクト",title:"宵闇の守護者",image:"./assets/images/characters/noct-portrait.webp",role:"タンク",rarity:2,element:"闇",icon:"♜",tone:"violet",hp:1580,atk:105,def:180,skill:"ナイトウォール",skillText:"味方を守り、自身の防御力を上げる。"},
-  {id:"aria",name:"アリア",title:"花咲く精霊術師",image:"./assets/images/characters/aria-portrait.webp",role:"ヒーラー",rarity:1,element:"風",icon:"❀",tone:"green",hp:850,atk:100,def:75,skill:"フェアリーヒール",skillText:"味方単体を回復する。"},
+  {id:"sylph",name:"シルフ",title:"風渡りの弓使い",image:"./assets/images/characters/sylph-portrait.webp",role:"アタッカー",rarity:2,element:"風",icon:"➶",tone:"green",hp:870,atk:175,def:70,skill:"テンペストアロー",skillText:"敵単体に風属性ダメージを与える。"},
+  {id:"mira",name:"ミラ",title:"水鏡の魔導士",image:"./assets/images/characters/mira-portrait.webp",role:"サポーター",rarity:2,element:"水",icon:"❋",tone:"blue",hp:920,atk:145,def:80,skill:"アクアベール",skillText:"味方全体の防御力を上げ、スキルゲージを少し回復する。"},
+  {id:"noct",name:"ノクト",title:"宵闇の守護者",image:"./assets/images/characters/noct-portrait.webp",role:"タンク",rarity:2,element:"闇",icon:"♜",tone:"violet",hp:1580,atk:105,def:180,skill:"ナイトウォール",skillText:"自身を回復し、味方全体の被ダメージを軽減する。"},
+  {id:"aria",name:"アリア",title:"花咲く精霊術師",image:"./assets/images/characters/aria-portrait.webp",role:"ヒーラー",rarity:1,element:"風",icon:"❀",tone:"green",hp:850,atk:100,def:75,skill:"フェアリーヒール",skillText:"味方全体のHPを回復し、毒状態を解除する。"},
   {id:"rion",name:"リオン",title:"蒼穹の槍騎士",image:"./assets/images/characters/rion-portrait.webp",role:"アタッカー",rarity:1,element:"水",icon:"♢",tone:"blue",hp:1000,atk:140,def:100,skill:"スカイランス",skillText:"敵単体にダメージを与える。"}
 ];
 export const ENEMIES = [
-  {id:"slime",name:"草原のスライム",icon:"🟢",hp:280,atk:35},
-  {id:"wolf",name:"迷い森のウルフ",icon:"🐺",hp:390,atk:48},
-  {id:"guardian",name:"遺跡のガーディアン",icon:"🗿",hp:760,atk:65}
+  {id:"slime",name:"草原のスライム",icon:"🟢",element:"水",hp:280,atk:35},
+  {id:"wolf",name:"迷い森のウルフ",icon:"🐺",element:"風",hp:390,atk:48},
+  {id:"guardian",name:"遺跡のガーディアン",icon:"🗿",element:"闇",hp:760,atk:65}
 ];

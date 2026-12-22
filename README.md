@@ -61,6 +61,9 @@ python -m http.server 8000
 ```
 `http://localhost:8000` を開きます。
 
+## テスト
+`npm test` で属性相性・ダメージ計算・敵の攻撃対象・毒の継続処理とJavaScript構文を検査します。GitHub Actionsでも公開前に同じテストを実行します。
+
 ## GitHub Pages
 Settings → Pages → Source を **GitHub Actions** に設定します。main ブランチへの更新で自動デプロイします。
 
