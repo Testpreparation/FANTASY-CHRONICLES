@@ -132,6 +132,17 @@ function battleProjectile(id,kind="attack"){
   effect.setAttribute("aria-hidden","true");field.appendChild(effect);
   setTimeout(()=>effect.remove(),kind==="skill"?900:650);
 }
+function enemyTelegraph(enemyId="slime",isBossSkill=false){
+  const enemy=$(".enemy-visual");
+  if(!enemy)return;
+  enemy.classList.remove("is-telegraph","telegraph-slime","telegraph-wolf","telegraph-guardian","is-boss-telegraph");
+  void enemy.offsetWidth;
+  enemy.classList.add("is-telegraph",`telegraph-${enemyId}`);
+  if(isBossSkill)enemy.classList.add("is-boss-telegraph");
+  setTimeout(()=>{
+    enemy.classList.remove("is-telegraph","telegraph-slime","telegraph-wolf","telegraph-guardian","is-boss-telegraph");
+  },420);
+}
 function enemyAttackMotion(id,enemyId="slime",isBossSkill=false){
   const field=$(".battle-field"),enemy=$(".enemy-visual"),target=$(`[data-battle-figure="${id}"]`);
   if(!field||!enemy||!target)return;
@@ -251,8 +262,9 @@ function attack(){
     const label=incoming[0].bossSkill?"GUARDIAN · EARTHQUAKE":enemyId==="slime"?"SLIME · ACID SPLASH":enemyId==="wolf"?"WOLF · CLAW RUSH":"GUARDIAN · STONE STRIKE";
     battleBanner(label,incoming[0].bossSkill?"boss":"enemy-attack");
   }
+  if(incoming.length)enemyTelegraph(incoming[0].enemyId,incoming[0].bossSkill);
   incoming.forEach(hit=>{
-    enemyAttackMotion(hit.id,hit.enemyId,hit.bossSkill);
+    setTimeout(()=>enemyAttackMotion(hit.id,hit.enemyId,hit.bossSkill),300);
     const unit=$(`[data-skill="${hit.id}"]`);
     if(unit){battlePulse(unit,"is-hit");battleFloat(unit,"-"+hit.damage,"received");}const figure=$(`[data-battle-figure="${hit.id}"]`);if(figure){battlePulse(figure,"is-hit");battleFloat(figure,"-"+hit.damage,"received");}
   });
