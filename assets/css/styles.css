@@ -264,3 +264,30 @@
 .battle-projectile.weapon-rion:before{width:4px;height:38px;left:15px;top:-2px;border-radius:4px;background:linear-gradient(#fff,#d7f5ff 50%,#6d9fbf);box-shadow:0 0 7px #a9e7ff;transform:rotate(26deg)}
 .battle-projectile.weapon-rion:after{width:0;height:0;left:9px;top:-6px;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:13px solid #effcff;transform:rotate(26deg);filter:drop-shadow(0 0 4px #a9e7ff)}
 .battle-projectile.weapon-luna:after,.battle-projectile.weapon-aria:after{width:26px;height:26px;left:4px;top:4px;border:2px solid #fff5c7;border-radius:50%;box-shadow:0 0 12px #fff0a8,inset 0 0 8px #fff0a8}
+
+
+/* Character skill cut-ins and guardian boss entrance */
+.battle-skill-cutin{position:absolute;z-index:18;inset:0;overflow:hidden;pointer-events:none;display:flex;align-items:center;background:linear-gradient(105deg,#171b38e8 0%,#34345ac9 42%,transparent 100%);animation:skill-cutin-in .34s cubic-bezier(.16,.8,.2,1) both}
+.battle-skill-cutin:before{content:"";position:absolute;inset:-35% -15%;background:linear-gradient(112deg,transparent 25%,#ffffffa8 42%,transparent 48%);transform:translateX(-110%);animation:cutin-light .72s .08s ease-out both}
+.cutin-art{position:absolute;left:2%;bottom:-16%;height:116%;width:38%;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 0 15px var(--cutin-glow,#ffe9a6));animation:cutin-character .65s cubic-bezier(.2,.8,.2,1) both}
+.cutin-art .character-art{height:100%;width:100%;object-fit:contain;overflow:visible}
+.cutin-copy{position:relative;z-index:2;margin-left:38%;padding:12px 16px 12px 8px;color:#fff8e9;text-shadow:0 2px 7px #17142d;display:flex;flex-direction:column;gap:5px;animation:cutin-copy .42s .12s ease-out both}
+.cutin-copy small{font-size:clamp(8px,1.2vw,11px);letter-spacing:.22em;color:#fff0b7;font-weight:900}
+.cutin-copy b{font-size:clamp(14px,2.2vw,23px);letter-spacing:.08em}
+.cutin-copy strong{font-size:clamp(19px,3.2vw,34px);line-height:1.15;color:#fff4c7;-webkit-text-stroke:.4px #9d714c}
+.cutin-flare{position:absolute;left:29%;top:8%;width:3px;height:120%;background:#fff8d8;box-shadow:0 0 12px 5px var(--cutin-glow,#ffe9a6);transform:rotate(18deg);animation:cutin-flare .55s ease-out both}
+.battle-skill-cutin.element-火{--cutin-glow:#ff9b62;background:linear-gradient(105deg,#542c35ed,#8d4d4bc9 45%,transparent)}
+.battle-skill-cutin.element-風{--cutin-glow:#a9e9b5;background:linear-gradient(105deg,#244d4bed,#4b806ac9 45%,transparent)}
+.battle-skill-cutin.element-水{--cutin-glow:#9ceaff;background:linear-gradient(105deg,#24456bed,#4a80a8c9 45%,transparent)}
+.battle-skill-cutin.element-光{--cutin-glow:#fff0a5;background:linear-gradient(105deg,#66502bed,#b08c4dc9 45%,transparent)}
+.battle-skill-cutin.element-闇{--cutin-glow:#c3a5f5;background:linear-gradient(105deg,#34294fed,#65518ac9 45%,transparent)}
+.battle-action-banner.boss{background:linear-gradient(90deg,#692e3beF,#a84b4beF);color:#fff4d9;letter-spacing:.2em;box-shadow:0 0 20px #e58b6c88}
+.enemy-visual.is-boss-entry{animation:boss-arrival .82s cubic-bezier(.15,.8,.2,1) both;filter:drop-shadow(0 0 18px #ffca7a)}
+@keyframes skill-cutin-in{0%{opacity:0;clip-path:inset(0 100% 0 0)}100%{opacity:1;clip-path:inset(0 0 0 0)}}
+@keyframes cutin-character{0%{opacity:0;transform:translateX(-35px) scale(.9)}100%{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes cutin-copy{0%{opacity:0;transform:translateX(28px)}100%{opacity:1;transform:translateX(0)}}
+@keyframes cutin-light{0%{transform:translateX(-110%)}100%{transform:translateX(110%)}}
+@keyframes cutin-flare{0%{opacity:0;transform:translateX(-30px) rotate(18deg)}35%{opacity:1}100%{opacity:0;transform:translateX(70px) rotate(18deg)}}
+@keyframes boss-arrival{0%{opacity:0;transform:translateY(-28px) scale(.72);filter:brightness(2.2) drop-shadow(0 0 25px #fff)}55%{opacity:1;transform:translateY(5px) scale(1.08)}100%{transform:translateY(0) scale(1);filter:drop-shadow(0 0 18px #ffca7a)}}
+@media(max-width:600px){.cutin-art{left:-2%;width:43%;height:105%;bottom:-9%}.cutin-copy{margin-left:38%;padding:8px 8px 8px 0;gap:4px}.cutin-copy strong{font-size:clamp(17px,5vw,25px)}}
+@media(prefers-reduced-motion:reduce){.battle-skill-cutin,.cutin-art,.cutin-copy,.cutin-flare,.enemy-visual.is-boss-entry{animation:none!important}}
