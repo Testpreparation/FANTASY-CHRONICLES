@@ -29,7 +29,71 @@ function hairShape(style,fill,stroke){
  };
  return shapes[style]||shapes.long;
 }
+function renderSeraphinaArt(c){
+ const id="fc-seraphina";
+ return `<svg class="character-art seraphina-art" viewBox="0 0 360 560" role="img" aria-label="${c.name}、${c.title}の全身イラスト" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="${id}-hair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f1eaff"/><stop offset=".48" stop-color="#c7b4ed"/><stop offset="1" stop-color="#7765a8"/></linearGradient>
+  <linearGradient id="${id}-cloth" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#eee4f8"/><stop offset="1" stop-color="#b8a2d5"/></linearGradient>
+  <linearGradient id="${id}-gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff2bd"/><stop offset=".45" stop-color="#e7c36d"/><stop offset="1" stop-color="#9b713e"/></linearGradient>
+  <linearGradient id="${id}-skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0e7"/><stop offset="1" stop-color="#eab9b1"/></linearGradient>
+  <radialGradient id="${id}-aura"><stop stop-color="#fff" stop-opacity=".95"/><stop offset=".5" stop-color="#d9c5ff" stop-opacity=".48"/><stop offset="1" stop-color="#8c6bd1" stop-opacity="0"/></radialGradient>
+  <filter id="${id}-glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ </defs>
+ <g class="seraphina-aura"><ellipse cx="180" cy="285" rx="160" ry="250" fill="url(#${id}-aura)"/><circle cx="180" cy="260" r="151" fill="none" stroke="#d8c2ff" stroke-width="2" stroke-dasharray="3 12" opacity=".8"/><path d="M20 150Q180 15 340 150M22 390Q180 520 338 390" fill="none" stroke="#f7e7ff" stroke-width="3" opacity=".8"/></g>
+ <g class="seraphina-lightning" fill="none" stroke="#c7a8ff" stroke-linecap="round" filter="url(#${id}-glow)"><path d="M35 185l28 22-14 28 35 18m202-122-25 37 20 23-32 25M52 390l28-16-9-28 32-22m207 45-25-15 12-31-29-20" stroke-width="4"/><path d="M302 92l-18 37h18l-20 38" stroke="#fff" stroke-width="5"/></g>
+ <!-- spear and ornate crystal head -->
+ <g class="seraphina-spear"><path d="M78 468L267 52" stroke="#98764e" stroke-width="8" stroke-linecap="round"/><path d="M78 468L267 52" stroke="#f9e7b4" stroke-width="2"/><path d="M267 35l-20 34 20-8 20 8z" fill="#f4f0ff" stroke="#d8b66c" stroke-width="4"/><path d="M267 22l8 16-8 18-8-18z" fill="#a88ae4" stroke="#fff" stroke-width="2"/><path d="M68 451l22 10m-30 2 22 10" stroke="#e8c56f" stroke-width="5" stroke-linecap="round"/></g>
+ <!-- flowing twin tails behind body -->
+ <g class="seraphina-hair-back" fill="url(#${id}-hair)" stroke="#8975b9" stroke-width="2.5">
+  <path d="M145 94Q58 42 30 120q-23 69 35 124 34 29 12 91 61-32 52-111-7-53 31-81z"/>
+  <path d="M216 92Q304 28 333 111q26 71-35 132-33 33-7 91-61-31-54-111 5-52-31-83z"/>
+  <path d="M139 83Q88 37 65 77q-15 34 24 56 22 13 27 39-3-47 23-67z" opacity=".7"/>
+  <path d="M222 83q52-46 75-6 15 34-24 56-22 13-27 39 3-47-24-67z" opacity=".7"/>
+ </g>
+ <!-- legs and boots -->
+ <g class="seraphina-legs"><path d="M145 389l-5 91q-4 22 18 24l22-3-3-22-5-92zm67 0 6 91q4 22-18 24l-22-3 3-22 5-92z" fill="url(#${id}-skin)" stroke="#c69e9b" stroke-width="2"/><path d="M140 476l-4 32q17 15 49 5l-3-20-22 7-6-21zm83 0 4 32q-17 15-49 5l3-20 22 7 6-21z" fill="#76669a" stroke="url(#${id}-gold)" stroke-width="4"/><path d="M138 502l46 0m-3 0 42 0" stroke="#f8e7b8" stroke-width="3"/></g>
+ <!-- dress silhouette -->
+ <g class="seraphina-dress"><path d="M137 247q-34 47-56 154 46 44 100 31 54 13 99-31-22-107-57-154z" fill="url(#${id}-cloth)" stroke="#9a83bb" stroke-width="3"/>
+  <path d="M135 278q-22 70-42 123 42 24 87 13l1-112zm90 0q22 70 42 123-42 24-87 13l-1-112z" fill="#c7b3e5" opacity=".65"/>
+  <path d="M86 432q43 24 94 10 51 14 94-10l-8 25q-42 24-86 12-44 12-86-12z" fill="#fff" stroke="url(#${id}-gold)" stroke-width="4"/>
+  <path d="M112 320l24 20-10 67m122-87-24 20 10 67" fill="none" stroke="#fff" stroke-width="5" opacity=".85"/>
+  <path d="M180 296l-17 44 17 28 17-28z" fill="#8f78b9" stroke="url(#${id}-gold)" stroke-width="3"/><path d="M180 302v54" stroke="#fff1c7" stroke-width="3"/>
+ </g>
+ <!-- torso, sleeves and collar -->
+ <g class="seraphina-body"><path d="M142 183q-22 18-24 62l20 28 42-12 42 12 20-28q-2-44-24-62l-31-13z" fill="url(#${id}-cloth)" stroke="#9a83bb" stroke-width="3"/>
+  <path d="M151 177q29 17 58 0l13 30q-42 31-84 0z" fill="#77679b" stroke="url(#${id}-gold)" stroke-width="3"/>
+  <path d="M151 190l29 21 29-21-8-14h-42z" fill="#fff" stroke="#d9bd79" stroke-width="3"/>
+  <path d="M140 197q-27 0-40 31l-13 37q17 20 38 13l24-43zm80 0q27 0 40 31l13 37q-17 20-38 13l-24-43z" fill="url(#${id}-cloth)" stroke="#a18abd" stroke-width="3"/>
+  <path d="M93 258l-9 10 14 12 9-12m155-10 9 10-14 12-9-12" fill="none" stroke="url(#${id}-gold)" stroke-width="5"/>
+  <path d="M145 218q35 28 70 0l-9 45q-26 15-52 0z" fill="#8e79b5" stroke="url(#${id}-gold)" stroke-width="3"/>
+  <path d="M180 222l-12 22 12 24 12-24z" fill="#a98ce5" stroke="#fff2c7" stroke-width="3"/>
+  <path d="M158 278q22 12 44 0" fill="none" stroke="#fff" stroke-width="4"/>
+ </g>
+ <!-- neck, face and ears -->
+ <path d="M163 151v34q17 17 34 0v-34z" fill="url(#${id}-skin)"/>
+ <path d="M128 104q4-60 52-61 54 0 56 62l-8 61q-15 35-48 36-34-2-48-36z" fill="url(#${id}-skin)" stroke="#d9a9a2" stroke-width="2.5"/>
+ <g class="seraphina-face"><path d="M142 129q15-17 32-2m18 0q17-15 32 2" fill="none" stroke="#77659c" stroke-width="5" stroke-linecap="round"/>
+  <path d="M145 133q14-14 27 0 2 18-14 18-15-1-13-18m38 0q14-14 27 0 2 18-14 18-15-1-13-18" fill="#fff"/>
+  <ellipse cx="159" cy="140" rx="7" ry="10" fill="#8767bb"/><ellipse cx="197" cy="140" rx="7" ry="10" fill="#8767bb"/><ellipse cx="159" cy="142" rx="3" ry="6" fill="#322a47"/><ellipse cx="197" cy="142" rx="3" ry="6" fill="#322a47"/><circle cx="161" cy="136" r="3" fill="#fff"/><circle cx="199" cy="136" r="3" fill="#fff"/>
+  <path d="M179 149l-3 9 5 2m-10 13q10 8 20 0" fill="none" stroke="#bd8588" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="143" cy="161" rx="10" ry="5" fill="#e99caa" opacity=".35"/><ellipse cx="213" cy="161" rx="10" ry="5" fill="#e99caa" opacity=".35"/>
+ </g>
+ <!-- fringe and twin-tail ribbons -->
+ <g class="seraphina-hair-front" fill="url(#${id}-hair)" stroke="#8c79b8" stroke-width="2.5">
+  <path d="M125 115q-6-72 54-79 61 4 61 77-20-24-38-37-19 33-44 39-14-20-33-10z"/>
+  <path d="M160 45q-32 31-22 80 18-18 28-44 9 31 24 40 16-30 13-62-15 21-25 26-7-25-18-40z" fill="#d8c8f2"/>
+  <path d="M130 82q-32-19-50 9 21 1 31 23m117-32q32-19 50 9-21 1-31 23" fill="none" stroke="url(#${id}-gold)" stroke-width="6"/>
+ </g>
+ <!-- floral star hair ornament -->
+ <g class="seraphina-ornament"><path d="M126 83q-20-24-29 0 10 19 29 0m0 0q20-24 29 0-10 19-29 0m0 0q-20 24 0 30 20-6 0-30" fill="#fff" stroke="url(#${id}-gold)" stroke-width="3"/><circle cx="126" cy="83" r="8" fill="#b69be5" stroke="#fff" stroke-width="2"/><path d="M125 63l7 14 15 7-15 7-7 14-7-14-15-7 15-7z" fill="url(#${id}-gold)" stroke="#fff5d5" stroke-width="2"/><circle cx="126" cy="83" r="3" fill="#fff"/></g>
+ <g class="seraphina-jewels" fill="url(#${id}-gold)" stroke="#fff5d8" stroke-width="1.5"><path d="M180 270l-10 13 10 17 10-17z"/><circle cx="180" cy="286" r="4" fill="#9c83d0"/><circle cx="144" cy="204" r="4"/><circle cx="216" cy="204" r="4"/></g>
+ <g class="seraphina-sparkles" fill="#fff"><path d="M50 300v18m-9-9h18M300 220v16m-8-8h16M290 420v14m-7-7h14"/><circle cx="58" cy="180" r="4"/><circle cx="310" cy="330" r="3"/></g>
+ </svg>`;
+}
+
 export function renderCharacterArt(c){
+ if(c.id==="seraphina")return renderSeraphinaArt(c);
  const p=designs[c.id]||designs.luna, uid="fc-"+c.id;
  const male=p.gender==="m";
  const backHair=hairShape(p.style,`url(#${uid}-hair)`,p.hair);

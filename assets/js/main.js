@@ -131,7 +131,7 @@ function showCharacter(id){
   const rankMax=rankProgress.rank>=MAX_CHARACTER_RANK;
   const canLevel=level<state.rank;
   const rankSlots=Array.from({length:EQUIPMENT_SLOTS},(_,i)=>'<span class="rank-slot '+(i<rankProgress.equipped?'is-equipped':'')+'">'+(i<rankProgress.equipped?'✦':'◇')+'</span>').join("");
-  showDialog(`<div class="eyebrow">CHARACTER PROFILE</div>${portrait(c,"portrait-large")}<h2>${c.name}</h2><p>${c.title}<br>${elementBadge(c.element)} ／ 役割：${c.role}<br>レベル：${level} ／ プレイヤーランク上限：${state.rank}<br>HP ${characterStat(c,level,"hp")} · ATK ${characterStat(c,level,"atk")} · DEF ${characterStat(c,level,"def")}</p>
+  showDialog(`<div class="eyebrow">CHARACTER PROFILE</div>${portrait(c,"portrait-large")}<h2>${c.name}</h2><p>${c.title}<br>${elementBadge(c.element)} ／ 役割：${c.role}<br>レベル：${level} ／ プレイヤーランク上限：${state.rank}<br>HP ${characterStat(c,level,"hp")} · ATK ${characterStat(c,level,"atk")} · DEF ${characterStat(c,level,"def")}</p>${c.profile?`<section class="character-growth-panel seraphina-profile"><b>プロフィール</b><p>${c.profile}</p><small>「${c.quote||""}」</small></section>`:""}
   <section class="character-growth-panel"><b>才能開花</b><div class="growth-stars">${"★".repeat(stars)}${"☆".repeat(MAX_CHARACTER_STARS-stars)}</div><small>現在 ★${stars} ／ 最大 ★6 · 専用メモリー ${shards}個</small><button class="secondary-button" id="star-up" ${!starCost||shards<starCost?"disabled":""}>才能開花（必要 ${starCost??"—"}個）</button></section>
   <section class="character-growth-panel"><b>装備・ランク</b><strong>RANK ${rankProgress.rank} / ${MAX_CHARACTER_RANK}</strong><div class="rank-slots">${rankSlots}</div><small>装備枠 ${rankProgress.equipped}/${EQUIPMENT_SLOTS} · 装備素材 ${state.resources.rankMaterials}個（次の装備：${rankCost}個）</small><button class="secondary-button" id="rank-equip" ${rankMax||state.resources.rankMaterials<rankCost?"disabled":""}>装備を集める・装着する</button></section>
   <p><b>${c.skill} · スキルLv.${skillLevel}</b><br>${c.skillText}</p><div class="upgrade-cost skill-upgrade-cost"><b>スキル強化（最大Lv.5）</b><span>🪙 ${skillCost.gold.toLocaleString("ja-JP")} ゴールド</span><span>✦ スキル素材 × ${skillCost.skillMaterials}</span><button class="secondary-button" id="skill-up" ${skillLevel>=5?"disabled":""}>スキルを強化</button></div>${inParty?'<p class="party-state">現在パーティーに編成中</p>':'<button class="secondary-button" id="party-edit">パーティーに編成</button>'}<div class="upgrade-cost"><b>次のレベルに必要な素材</b><span>🪙 ${cost.gold.toLocaleString("ja-JP")} ゴールド</span><span>📘 経験の書 × ${cost.expBooks}</span><span>${ELEMENT_INFO[c.element].symbol} ${c.element}属性結晶 × ${cost.elementCrystals}</span><small>キャラクターレベルはプレイヤーランク（現在 ${state.rank}）まで上げられます。</small></div><button class="secondary-button" id="level-up" ${!canLevel?"disabled":""}>${canLevel?"レベルアップ":"プレイヤーランクを上げると解放"}</button>`);
@@ -445,7 +445,20 @@ function useSkill(id){
   else if(c.element==="闇"){const target=battle.enemies[0];if(target){const drain=Math.round(c.atk*(.8+.1*(skillLevel-1)));target.hp-=drain;const before=p.hp;p.hp=Math.min(p.max,p.hp+drain);if(p.hp>before)healed.push({id:p.id,amount:p.hp-before});elementalNotes.push("LIFE DRAIN");}}
 
   let skillTarget=null;
-  if(c.role==="ヒーラー"){
+  if(c.id==="seraphina"){
+    const multiplier=2.05+.22*(skillLevel-1);
+    const targets=[...battle.enemies];
+    targets.forEach(target=>{
+      const damage=calculateElementalDamage(characterStat(c,state.levels[id]||1,"atk")*multiplier,c.element,target.element);
+      target.hp-=damage;
+      target.stunTurns=Math.max(target.stunTurns||0,1);
+      skillDamage+=damage;
+      if(!skillTarget)skillTarget=target;
+      updateBossPhase(target);
+    });
+    battle.party.forEach(member=>{member.gauge=Math.min(100,member.gauge+18+2*(skillLevel-1));});
+    elementalNotes.push("全体攻撃","行動速度UP","STUN");
+  }else if(c.role==="ヒーラー"){
     battle.party.forEach(x=>{
       const before=x.hp;
       x.hp=Math.min(x.max,x.hp+Math.round(x.max*(.32+.025*(skillLevel-1))));

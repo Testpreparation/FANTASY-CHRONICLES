@@ -705,3 +705,25 @@
  .gacha-history-row{grid-template-columns:38px minmax(0,1fr) auto}.gacha-history-row>small{grid-column:2/-1;margin-top:-5px}
 }
 @media(prefers-reduced-motion:reduce){.pull-result,.pull-result:not(.is-concealed){animation:none!important;transition:none!important}}
+
+/* Seraphina: bespoke illustrated six-star pickup hero, based on the approved lavender-and-gold design. */
+.seraphina-art{overflow:visible;filter:drop-shadow(0 8px 14px #57447b26)}
+.seraphina-hair-back,.seraphina-hair-front,.seraphina-lightning,.seraphina-sparkles{transform-box:fill-box;transform-origin:center}
+.seraphina-hair-back{animation:seraphina-hair-sway 4.2s ease-in-out infinite alternate}
+.seraphina-hair-front{animation:seraphina-fringe-sway 3.7s ease-in-out infinite alternate}
+.seraphina-lightning{animation:seraphina-lightning 2.8s ease-in-out infinite}
+.seraphina-sparkles{animation:seraphina-sparkle 2.4s ease-in-out infinite alternate}
+.seraphina-profile p{margin:0;font-size:12px;line-height:1.8;color:#655675}
+.seraphina-profile small{color:#9877bd;font-size:10px}
+.gacha-banner-seraphina{background:radial-gradient(ellipse at 78% 28%,#fff 0,#e9e0ff 32%,transparent 67%),linear-gradient(115deg,#f7efff 0%,#e5e9ff 48%,#fff5df 100%);border-color:#d6c0eb}
+.gacha-banner-seraphina:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.52;background:repeating-linear-gradient(135deg,transparent 0 32px,#fff8 33px 34px,transparent 35px 66px)}
+.gacha-banner-seraphina .gacha-rings{border-color:#b69ad8;box-shadow:0 0 0 18px #fff5,0 0 35px #b49bdf88}
+.gacha-banner-seraphina .gacha-copy .eyebrow{color:#8260ad}
+.gacha-banner-seraphina .gacha-copy h2{color:#654c8d;text-shadow:0 2px 0 #fff,0 4px 14px #b49adf88}
+.gacha-banner-seraphina .rate-note{color:#645478}
+.gacha-banner-seraphina .gacha-featured-portrait svg{transform:scale(1.12);transform-origin:bottom center}
+@keyframes seraphina-hair-sway{from{transform:rotate(-1.2deg) translateY(0)}to{transform:rotate(1.4deg) translateY(-4px)}}
+@keyframes seraphina-fringe-sway{from{transform:translateX(-1px)}to{transform:translateX(1.5px)}}
+@keyframes seraphina-lightning{0%,100%{opacity:.48}50%{opacity:1}}
+@keyframes seraphina-sparkle{from{opacity:.45}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.seraphina-hair-back,.seraphina-hair-front,.seraphina-lightning,.seraphina-sparkles{animation:none!important}}
