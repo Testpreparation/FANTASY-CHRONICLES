@@ -200,3 +200,31 @@
 @keyframes ally-skill{0%{filter:none;transform:scale(1)}35%{filter:brightness(1.35);transform:scale(1.08)}100%{filter:none;transform:scale(1)}}
 @keyframes battle-banner-in{0%{opacity:0;transform:translate(-50%,-35%) scale(.8)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-65%) scale(1)}}
 @media(prefers-reduced-motion:reduce){.battle-float,.enemy-visual.is-hit .enemy-art,.battle-unit.is-attacking,.battle-unit.is-hit,.battle-unit.is-skill,.battle-action-banner{animation:none!important}}
+
+
+/* Full-body allied party on the battle field */
+.battle-allies{position:absolute;z-index:3;left:1.5%;bottom:29px;width:38%;height:238px;display:flex;align-items:flex-end;justify-content:flex-start;gap:clamp(0px,1vw,10px);pointer-events:none}
+.battle-figure{position:relative;flex:1 1 0;min-width:0;height:calc(72% + (var(--figure-order) * 5%));display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 100%;filter:drop-shadow(0 5px 5px #4b47502b);animation:ally-idle 3.1s ease-in-out infinite;animation-delay:calc(var(--figure-order) * -.31s)}
+.battle-figure-art{width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center}
+.battle-figure-art .character-art{width:100%;height:100%;object-fit:contain;overflow:visible}
+.battle-figure-name{position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);padding:2px 6px;border-radius:8px;background:#fffaf0d9;color:#66564c;font-size:8px;font-weight:800;white-space:nowrap;box-shadow:0 1px 4px #51483b22}
+.battle-figure.is-down{opacity:.38;filter:grayscale(.8);transform:rotate(-12deg) translateY(8px);animation:none}
+.battle-figure.is-attacking{animation:ally-field-attack .42s cubic-bezier(.2,.8,.2,1)}
+.battle-figure.is-hit{animation:ally-field-hit .42s ease-out}
+.battle-figure.is-skill{animation:ally-field-skill .68s ease-out;filter:drop-shadow(0 0 10px #fff0a6)}
+.battle-figure .battle-float{top:22%;font-size:clamp(12px,1.5vw,17px)}
+@keyframes ally-idle{0%,100%{translate:0 0}50%{translate:0 -4px}}
+@keyframes ally-field-attack{0%,100%{transform:translateY(0) scale(1)}38%{transform:translate(20px,-14px) scale(1.06)}}
+@keyframes ally-field-hit{0%,100%{transform:translateX(0)}22%{transform:translateX(-7px);filter:brightness(1.7)}55%{transform:translateX(5px)}}
+@keyframes ally-field-skill{0%{transform:scale(1);filter:brightness(1)}35%{transform:scale(1.12);filter:brightness(1.65) drop-shadow(0 0 12px #fff0a6)}100%{transform:scale(1);filter:drop-shadow(0 0 10px #fff0a6)}}
+@media(max-width:600px){
+ .battle-field{height:370px}
+ .battle-allies{left:0;width:38%;height:190px;bottom:27px;gap:0}
+ .battle-figure-name{font-size:7px;padding:2px 4px}
+ .enemy-line{left:34%;right:0;width:66%;bottom:49px;gap:5px;padding:0 4px}
+ .enemy{width:31%;height:194px}
+ .enemy-visual{height:120px}
+ .battle-figure .battle-float{font-size:11px}
+}
+@media(min-width:800px){.battle-allies{left:5%;width:37%;height:260px}.enemy-line{left:38%;width:60%}}
+@media(prefers-reduced-motion:reduce){.battle-figure,.battle-figure.is-attacking,.battle-figure.is-hit,.battle-figure.is-skill{animation:none!important}}
