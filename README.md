@@ -1,35 +1,65 @@
 # FANTASY CHRONICLES
 
-星々の加護を受けた仲間たちと旅する、完全オリジナルのファンタジーRPGです。
+完全オリジナルのファンタジーRPG。星々の加護を受けた仲間たちと旅するブラウザゲームです。
+
+## フォルダ構成
+
+```text
+FANTASY-CHRONICLES/
+├── index.html                 # ゲームの入口・画面構成
+├── sw.js                      # オフラインキャッシュ
+├── manifest.webmanifest       # ホーム画面追加用の設定
+├── assets/
+│   ├── css/styles.css         # 全画面のデザイン
+│   ├── js/
+│   │   ├── main.js            # 画面遷移・ゲーム進行
+│   │   ├── data.js            # キャラクター・敵などの定義
+│   │   └── storage.js         # セーブ・バックアップ
+│   ├── images/
+│   │   ├── characters/        # キャラクター立ち絵・表情差分
+│   │   ├── backgrounds/       # 背景画像
+│   │   └── ui/                # アイコン・ボタン・装飾
+│   ├── audio/
+│   │   ├── bgm/               # BGM
+│   │   └── se/                # 効果音
+│   └── effects/               # スキル・召喚などの演出素材
+├── data/
+│   ├── story/                 # メイン・キャラクターストーリー
+│   └── quests/                # クエスト・敵編成・報酬データ
+└── .github/workflows/
+    └── pages.yml              # GitHub Pages 自動デプロイ
+```
+
+## どこを編集する？
+- 画面の骨組み・メニュー：`index.html`
+- 色・配置・文字・スマホ対応：`assets/css/styles.css`
+- バトル・召喚・画面遷移：`assets/js/main.js`
+- キャラクター・敵の定義：`assets/js/data.js`
+- セーブ・バックアップ：`assets/js/storage.js`
+- キャラクター画像：`assets/images/characters/`
+- 背景画像：`assets/images/backgrounds/`
+- UI画像：`assets/images/ui/`
+- BGM・効果音：`assets/audio/`
+- ストーリー・クエスト：`data/`
 
 ## 開発方針
 - HTML / CSS / JavaScript のブラウザゲーム
-- GitHub Pages での無料公開を想定
-- ゲームデータは端末内の localStorage に保存
-- バックアップ・復元機能を搭載
-- 外部APIや有料サービスに依存しない構成
-- スマートフォンとPCのブラウザに対応
+- GitHub Pages で無料公開
+- 端末内保存とバックアップ・復元
+- 外部API・有料サービスに原則依存しない
+- スマートフォンとPCに対応
 
 ## 現在の実装
-- ホーム画面とメインメニュー
-- オリジナルキャラクターの初期データ
-- 5人パーティーのセミオートバトル（3ウェーブ）
-- キャラクタープロフィールとレベルアップ
-- 星晶石を消費する召喚
-- ギルド情報・プレイ記録
-- セーブデータのバックアップと復元
-- Web App Manifest / Service Worker の基本構成
+ホーム、キャラクター一覧、5人パーティーの3ウェーブセミオートバトル、召喚、レベルアップ、ギルド情報、セーブデータのバックアップ・復元、PWAの基本設定。
 
 ## ローカルでの確認
-ES Modules と Service Worker を利用するため、ローカルHTTPサーバーで開いてください。
-
 ```bash
 python -m http.server 8000
 ```
-ブラウザで `http://localhost:8000` を開きます。
+`http://localhost:8000` を開きます。
 
 ## GitHub Pages
-GitHub の Settings → Pages で、Deploy from a branch / main / /(root) を選択します。
+Settings → Pages → Source を **GitHub Actions** に設定します。main ブランチへの更新で自動デプロイします。
 
-## 開発上の注意
-この段階はプレイ可能な初期プロトタイプです。キャラクターイラスト、Live2D相当の本格モーション、ストーリー演出、装備・スキル成長、難易度設計、実機テストは今後の開発項目です。外部フォントはオンライン接続時のみ読み込まれます。
+## 開発状況
+現在は初期プロトタイプです。高品質なキャラクターイラスト、Live2D相当のモーション、ストーリー演出、装備・スキル成長、ゲームバランス調整、実機テストは今後の開発項目です。
