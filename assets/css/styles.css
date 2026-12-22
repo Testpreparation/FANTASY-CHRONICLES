@@ -519,3 +519,7 @@
 .battle-figure.lane-front .battle-figure-name{background:#fff1d8}
 .battle-figure.lane-rear .battle-figure-name{background:#edf5f8}
 @media(max-width:600px){.battle-figure.lane-front{height:91%}.battle-figure.lane-middle{height:79%}.battle-figure.lane-rear{height:67%}}
+
+.skill-upgrade-cost{margin-top:14px}
+.skill-upgrade-cost button{width:100%;margin-top:5px}
+.skill-upgrade-cost button:disabled{opacity:.5;cursor:not-allowed}
