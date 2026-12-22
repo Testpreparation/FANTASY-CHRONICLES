@@ -14,3 +14,13 @@
 .party-state{display:block;color:var(--rose-dark);font-size:9px;margin:4px 0 9px}.party-replace-list{display:grid;gap:8px;margin-top:15px}.party-replace-list button{width:100%}.character-card .party-state{min-height:14px}
 
 .battle-unit.skill-ready{border-color:#c49c60;background:#fff5df;box-shadow:0 0 0 2px #c49c6030,0 5px 16px #c49c6026}.battle-unit.skill-ready .skill-label{color:#a77c39;font-weight:700}.skill-label{display:block;font-size:7px;letter-spacing:.12em;color:var(--muted);margin-top:4px}
+
+/* Character artwork layer: portrait assets can be added without changing game logic. */
+.portrait{position:relative;overflow:hidden;isolation:isolate}
+.portrait-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.portrait-fallback{position:relative;z-index:0}
+.portrait-large{width:116px;height:116px;border-radius:14px;margin:0 auto 14px;font-size:46px}
+.character-card .portrait{border-radius:12px}
+.party-card .portrait{border-radius:50%}
+.battle-unit .portrait{border-radius:50%}
+@media(min-width:800px){.portrait-large{width:140px;height:140px}}
