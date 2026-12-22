@@ -1,4 +1,5 @@
 import { CHARACTERS, ENEMIES } from "./data.js";
+import { renderCharacterArt } from "./character-art.js";
 import { loadGame, saveGame, exportGame, importGame } from "./storage.js";
 let state=loadGame();
 let battle=null;
@@ -14,7 +15,7 @@ function renderStatus(){
   $("#guild-battles").textContent=state.wins;$("#guild-summons").textContent=state.summons;$("#guild-level").textContent=state.rank;
   $("#collection-count").textContent=state.owned.length;$("#collection-total").textContent=CHARACTERS.length;
 }
-function portrait(c,size=""){return `<div class="portrait ${c.tone||""} ${size}" data-character-art="${c.id}"><img class="portrait-image" src="${c.image}" alt="${c.name}" loading="lazy" onerror="this.remove()"><span class="portrait-fallback" aria-hidden="true">${c.icon}</span></div>`;}
+function portrait(c,size=""){return `<div class="portrait ${c.tone||""} ${size}" data-character-art="${c.id}">${renderCharacterArt(c)}</div>`;}
 function renderHome(){
   $("#home-party").innerHTML=state.party.map(id=>character(id)).filter(Boolean).map(c=>`<div class="party-card">${portrait(c)}<b>${c.name}</b><small>★ ${c.rarity} · ${c.role}</small></div>`).join("");
 }
