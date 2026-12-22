@@ -132,6 +132,33 @@ function battleProjectile(id,kind="attack"){
   effect.setAttribute("aria-hidden","true");field.appendChild(effect);
   setTimeout(()=>effect.remove(),kind==="skill"?900:650);
 }
+function enemyAttackMotion(id){
+  const field=$(".battle-field"),enemy=$(".enemy-visual"),target=$(`[data-battle-figure="${id}"]`);
+  if(!field||!enemy||!target)return;
+  battlePulse(enemy,"is-attacking");
+  const a=enemy.getBoundingClientRect(),b=target.getBoundingClientRect(),f=field.getBoundingClientRect();
+  const sx=a.left+a.width*.48-f.left,sy=a.top+a.height*.58-f.top;
+  const tx=b.left+b.width*.52-f.left,ty=b.top+b.height*.42-f.top;
+  const strike=document.createElement("span");
+  strike.className="enemy-strike";
+  strike.style.setProperty("--sx",`${sx}px`);strike.style.setProperty("--sy",`${sy}px`);
+  strike.style.setProperty("--dx",`${tx-sx}px`);strike.style.setProperty("--dy",`${ty-sy}px`);
+  strike.setAttribute("aria-hidden","true");field.appendChild(strike);
+  setTimeout(()=>strike.remove(),540);
+}
+function showVictoryPose(){
+  const field=$(".battle-field"),figures=$("#battle-allies .battle-figure");
+  figures.forEach((figure,index)=>{
+    figure.classList.remove("is-down");
+    figure.classList.add("is-victory",`victory-${figure.dataset.battleFigure}`);
+    figure.style.setProperty("--victory-delay",`${index*90}ms`);
+  });
+  if(field){
+    const glow=document.createElement("div");glow.className="victory-sparkles";glow.setAttribute("aria-hidden","true");field.appendChild(glow);
+    setTimeout(()=>glow.remove(),1900);
+  }
+  battleBanner("VICTORY!","victory");
+}
 function battleSkillCutin(c){
   const field=$(".battle-field");
   if(!field||!c)return;
@@ -195,6 +222,7 @@ function attack(){
     battleBanner("ENEMY DOWN","skill");
   }
   incoming.forEach(hit=>{
+    enemyAttackMotion(hit.id);
     const unit=$(`[data-skill="${hit.id}"]`);
     if(unit){battlePulse(unit,"is-hit");battleFloat(unit,"-"+hit.damage,"received");}const figure=$(`[data-battle-figure="${hit.id}"]`);if(figure){battlePulse(figure,"is-hit");battleFloat(figure,"-"+hit.damage,"received");}
   });
@@ -255,7 +283,7 @@ function useSkill(id){
 }
 function startAuto(){stopAuto();if(auto)autoTimer=setInterval(attack,1800);}
 function stopAuto(){if(autoTimer)clearInterval(autoTimer);autoTimer=null;}
-function finishBattle(message){
+function finishBattle(message,result=""){
   stopAuto();
   if(!battle)return;
   battle.finished=true;
@@ -267,9 +295,10 @@ function finishBattle(message){
   $("#retreat-button").textContent="冒険へ戻る";
 }
 function winBattle(){
-  finishBattle("勝利！星の光が仲間を包み込む。");
+  finishBattle("勝利！星の光が仲間を包み込む。","victory");
+  showVictoryPose();
   state.wins++;state.gems+=100;state.exp+=50;state.rank=1+Math.floor(state.exp/200);state.cleared=true;persist();
-  showDialog("<div class='eyebrow'>QUEST CLEAR</div><h2>クエストクリア！</h2><p>星降る草原を踏破しました。<br>報酬：星晶石 100個 ／ EXP 50</p>");
+  setTimeout(()=>showDialog("<div class='eyebrow'>QUEST CLEAR</div><h2>クエストクリア！</h2><p>星降る草原を踏破しました。<br>報酬：星晶石 100個 ／ EXP 50</p>"),650);
 }
 function loseBattle(){finishBattle("仲間たちは力尽きてしまった……");showDialog("<div class='eyebrow'>BATTLE END</div><h2>撤退</h2><p>仲間を育てて、もう一度挑戦しよう。</p>");}
 $("#start-battle").addEventListener("click",()=>{if(state.party.length!==5){showDialog("<h2>編成を確認してください</h2><p>バトルには5人の仲間が必要です。</p>");return;}createBattle();});
