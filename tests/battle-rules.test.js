@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {CHARACTERS,ENEMIES} from "../assets/js/data.js";
-import { normalizeResources, getLevelUpCost, spendLevelUpResources, grantQuestRewards } from "../assets/js/economy.js";
+import { normalizeResources, getLevelUpCost, spendLevelUpResources, getSkillUpgradeCost, spendSkillUpgradeResources, grantQuestRewards } from "../assets/js/economy.js";
 import {
   getElementMultiplier,
   getAdvantageElement,
@@ -143,4 +143,16 @@ test("burn deals damage for its remaining turns and then expires",()=>{
   assert.deepEqual(tickBurn({hp:first.hp,burn:first.burn}),{hp:50,burn:null,damage:25});
   assert.deepEqual(tickBurn({hp:10,burn:{turns:3,damage:25}}),{hp:0,burn:{turns:2,damage:25},damage:10});
   assert.deepEqual(tickBurn({hp:0,burn:{turns:2,damage:25}}),{hp:0,burn:null,damage:0});
+});
+
+test("skill upgrades spend gold and skill materials without touching summon currency",()=>{
+  const resources=normalizeResources({gold:5000,skillMaterials:10});
+  const next=spendSkillUpgradeResources(resources,1);
+  assert.deepEqual(getSkillUpgradeCost(1),{gold:500,skillMaterials:2});
+  assert.equal(next.gold,4500);
+  assert.equal(next.skillMaterials,8);
+  assert.equal(resources.gold,5000);
+  assert.equal(spendSkillUpgradeResources({gold:499,skillMaterials:10},1),null);
+  assert.equal(spendSkillUpgradeResources({gold:500,skillMaterials:1},1),null);
+  assert.deepEqual(getSkillUpgradeCost(4),{gold:2000,skillMaterials:8});
 });

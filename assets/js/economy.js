@@ -25,3 +25,16 @@ export function grantQuestRewards(resources,element){
   for(const item of new Set(drops))if(ELEMENT_MATERIALS.includes(item))next.elementCrystals[item]+=1;
   return next;
 }
+
+export function getSkillUpgradeCost(skillLevel=1){
+  const level=Math.max(1,amount(skillLevel));
+  return {gold:500*level,skillMaterials:2*level};
+}
+export function spendSkillUpgradeResources(resources,skillLevel=1){
+  const current=normalizeResources(resources);
+  const cost=getSkillUpgradeCost(skillLevel);
+  if(current.gold<cost.gold||current.skillMaterials<cost.skillMaterials)return null;
+  current.gold-=cost.gold;
+  current.skillMaterials-=cost.skillMaterials;
+  return current;
+}

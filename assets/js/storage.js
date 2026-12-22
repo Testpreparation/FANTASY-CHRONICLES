@@ -6,7 +6,8 @@ const initialState = () => ({
   resources:normalizeResources(),
   owned:["luna","kael","sylph","mira","noct"],
   party:["luna","kael","sylph","mira","noct"],
-  levels:{luna:1,kael:1,sylph:1,mira:1,noct:1}
+  levels:{luna:1,kael:1,sylph:1,mira:1,noct:1},
+  skillLevels:Object.fromEntries(CHARACTERS.map(c=>[c.id,1]))
 });
 export function loadGame(){
   try {
@@ -24,6 +25,7 @@ export function loadGame(){
     merged.wins=Math.max(0,Math.floor(Number(merged.wins)||0));
     merged.summons=Math.max(0,Math.floor(Number(merged.summons)||0));
     merged.levels={...initialState().levels,...(saved.levels||{})};
+    merged.skillLevels=Object.fromEntries(CHARACTERS.map(c=>[c.id,Math.min(5,Math.max(1,Math.floor(Number(saved.skillLevels?.[c.id])||1)))]));
     merged.resources=normalizeResources(saved.resources);
     return merged;
   } catch { return initialState(); }
@@ -47,6 +49,7 @@ export async function importGame(file){
   merged.wins=Math.max(0,Math.floor(Number(merged.wins)||0));
   merged.summons=Math.max(0,Math.floor(Number(merged.summons)||0));
   merged.levels={...initialState().levels,...(parsed.levels||{})};
+  merged.skillLevels=Object.fromEntries(CHARACTERS.map(c=>[c.id,Math.min(5,Math.max(1,Math.floor(Number(parsed.skillLevels?.[c.id])||1)))]));
   merged.resources=normalizeResources(parsed.resources);
   return merged;
 }
