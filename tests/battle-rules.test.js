@@ -122,3 +122,16 @@ test("old saves without resource inventory receive safe defaults",()=>{
   assert.equal(old.expBooks,10);
   assert.equal(old.elementCrystals.雷,3);
 });
+
+test("seven starting heroes have unique elemental ultimate descriptions",()=>{
+  const byElement=Object.fromEntries(CHARACTERS.map(c=>[c.element,c]));
+  assert.equal(Object.keys(byElement).length,7);
+  for(const element of ELEMENTS)assert.ok(byElement[element],"missing "+element+" representative");
+  assert.match(byElement["火"].skillText,/炎上|継続ダメージ/);
+  assert.match(byElement["風"].skillText,/TP/);
+  assert.match(byElement["土"].skillText,/防御/);
+  assert.match(byElement["雷"].skillText,/雷撃|行動/);
+  assert.match(byElement["水"].skillText,/毒|TP/);
+  assert.match(byElement["光"].skillText,/回復/);
+  assert.match(byElement["闇"].skillText,/吸収/);
+});
