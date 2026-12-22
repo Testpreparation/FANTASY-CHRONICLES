@@ -296,12 +296,14 @@ function useSkill(id){
   p.gauge=0;
   battleSkillCutin(c);
   const healed=[];
+  const cleansed=[];
   let skillDamage=0;
   if(c.role==="ヒーラー"){
     battle.party.forEach(x=>{
       const before=x.hp;
       x.hp=Math.min(x.max,x.hp+Math.round(x.max*.32));
       if(x.hp>before)healed.push({id:x.id,amount:x.hp-before});
+      if(x.poison){x.poison=null;cleansed.push(x.id);}
     });
   }else if(c.role==="タンク"){
     const before=p.hp;
@@ -335,6 +337,12 @@ function useSkill(id){
   healed.forEach(item=>{
     const unit=$(`[data-skill="${item.id}"]`);
     if(unit)battleFloat(unit,"+ "+item.amount,"healing");const figure=$(`[data-battle-figure="${item.id}"]`);if(figure)battleFloat(figure,"+ "+item.amount,"healing");
+  });
+  cleansed.forEach(id=>{
+    const unit=$(`[data-skill="${id}"]`);
+    if(unit)battleFloat(unit,"CLEANSE","healing");
+    const figure=$(`[data-battle-figure="${id}"]`);
+    if(figure)battleFloat(figure,"CLEANSE","healing");
   });
   if(skillDamage>0){
     const enemy=$(".enemy-visual");
