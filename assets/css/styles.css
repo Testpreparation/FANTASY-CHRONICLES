@@ -570,3 +570,78 @@
   100%{opacity:0;transform:translateY(-30px) scale(.72);filter:brightness(2.2) blur(3px)}
 }
 @media(prefers-reduced-motion:reduce){.enemy-defeat-ghost{animation:none!important;opacity:0!important}}
+
+
+/* Landscape-first game layout for phones and tablets. */
+@media (orientation:landscape) and (max-height:620px) and (min-width:600px){
+  body{min-width:600px;overflow:hidden}
+  .app-shell{width:100%;max-width:none;height:100svh;min-height:0;overflow:hidden}
+  .topbar{height:48px;padding:0 20px}
+  .brand-mark{font-size:23px}
+  .brand b{font-size:12px}
+  .resource-strip{height:27px;padding:2px 10px;gap:16px;font-size:9px;overflow:hidden;flex-wrap:nowrap}
+  .resource-strip>span small{font-size:8px}
+  .resource-crystal{font-size:8px;padding:1px 4px}
+  .main-view{height:calc(100svh - 48px - 27px - 55px);min-height:0;padding:0;overflow-y:auto;overscroll-behavior:contain}
+  .screen.active{min-height:100%}
+  .home-screen.active{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);align-items:stretch}
+  .home-hero{min-height:0;height:100%;padding:32px 5% 28px}
+  .home-content{padding:22px 20px;align-self:center}
+  .party-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .party-card:nth-child(n+4){display:none}
+  .home-shortcuts{margin-top:16px;gap:7px}
+  .shortcut{padding:10px;grid-template-columns:28px 1fr}
+  .shortcut-icon{font-size:20px}
+  .bottom-nav{height:55px;padding:3px 12%;gap:10px}
+  .nav-item{min-width:64px}
+  .nav-item span{font-size:18px}
+  .nav-item small{font-size:8px}
+  .content-screen{padding:20px 4%}
+  .page-heading{margin-bottom:14px}
+  .page-heading h1{font-size:26px}
+  .chapter-card{grid-template-columns:.8fr 1.2fr}
+  .chapter-art{min-height:170px}
+  .screen[data-screen="battle"].active{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(265px,.85fr);grid-template-rows:30px minmax(0,1fr);gap:0 12px;padding:0 14px 10px}
+  .battle-top{grid-column:1/-1;padding:5px 8px;align-items:center}
+  .battle-field{height:100%;min-height:0;border-radius:12px}
+  .battle-controls{min-width:0;padding:10px 0 4px;display:flex;flex-direction:column;justify-content:center;gap:7px}
+  .battle-party{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  .battle-unit{min-width:0;padding:6px 2px}
+  .battle-unit .portrait{width:34px;height:38px;border-radius:8px}
+  .battle-unit b{font-size:8px}
+  .battle-unit .hp-bar,.battle-unit .skill-bar{margin:5px 2px 0;height:4px}
+  .battle-unit .skill-label{font-size:7px}
+  .battle-actions{gap:5px;margin-top:8px}
+  .battle-actions button{padding:9px 7px;font-size:9px;white-space:nowrap}
+  .battle-hint{font-size:8px;margin-top:4px;line-height:1.5}
+  .enemy-line{bottom:52px}
+  .enemy{min-width:58px}
+  .enemy-visual{height:60px}
+  .battle-allies{width:39%;height:78%;bottom:35px}
+  .battle-figure{width:24%;max-width:92px}
+  .battle-figure-name{font-size:7px}
+  .battle-message{top:10px;font-size:9px;padding:6px 12px}
+  .battle-floor{height:72px}
+  .character-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .character-card{padding:10px 8px}
+  .character-card .portrait{height:112px}
+  .gacha-banner{min-height:175px}
+}
+@media (orientation:landscape) and (max-height:430px) and (min-width:600px){
+  .topbar{height:42px}
+  .resource-strip{display:none}
+  .main-view{height:calc(100svh - 42px - 48px)}
+  .bottom-nav{height:48px}
+  .screen[data-screen="battle"].active{grid-template-columns:minmax(0,1.5fr) minmax(240px,.8fr);grid-template-rows:24px minmax(0,1fr);padding-bottom:5px}
+  .battle-top{padding:2px 6px}
+  .battle-controls{padding:4px 0}
+  .battle-unit .portrait{width:29px;height:31px}
+  .battle-hint{display:none}
+  .battle-field{border-radius:8px}
+  .battle-allies{height:73%;bottom:27px}
+}
+@media (orientation:landscape) and (min-width:900px){
+  .app-shell{max-width:1500px}
+  .screen[data-screen="battle"].active{grid-template-columns:minmax(0,1.8fr) minmax(300px,.7fr)}
+  .battle-field{min-height:360px}
+}

@@ -4,6 +4,7 @@
   "description": "星々の加護を受けた仲間たちと旅するオリジナルファンタジーRPG",
   "start_url": "./",
   "display": "standalone",
+  "orientation": "landscape",
   "background_color": "#f5efe7",
   "theme_color": "#f5e9d9",
   "lang": "ja"
