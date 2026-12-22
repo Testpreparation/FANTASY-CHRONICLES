@@ -14,7 +14,7 @@ function renderStatus(){
   $("#guild-battles").textContent=state.wins;$("#guild-summons").textContent=state.summons;$("#guild-level").textContent=state.rank;
   $("#collection-count").textContent=state.owned.length;$("#collection-total").textContent=CHARACTERS.length;
 }
-function portrait(c){return `<div class="portrait ${c.tone||""}">${c.icon}</div>`;}
+function portrait(c,size=""){return `<div class="portrait ${c.tone||""} ${size}" data-character-art="${c.id}"><img class="portrait-image" src="${c.image}" alt="${c.name}" loading="lazy" onerror="this.remove()"><span class="portrait-fallback" aria-hidden="true">${c.icon}</span></div>`;}
 function renderHome(){
   $("#home-party").innerHTML=state.party.map(id=>character(id)).filter(Boolean).map(c=>`<div class="party-card">${portrait(c)}<b>${c.name}</b><small>★ ${c.rarity} · ${c.role}</small></div>`).join("");
 }
@@ -49,7 +49,7 @@ function editParty(id){
 function showCharacter(id){
   const c=character(id);const level=state.levels[id]||1;
   const inParty=state.party.includes(id);
-  showDialog(`<div class="eyebrow">CHARACTER PROFILE</div>${portrait(c)}<h2>${c.name}</h2><p>${c.title}<br>属性：${c.element} ／ 役割：${c.role}<br>レベル：${level}<br>HP ${c.hp+level*35} · ATK ${c.atk+level*8} · DEF ${c.def+level*5}</p><p><b>${c.skill}</b><br>${c.skillText}</p>${inParty?"<p class=\"party-state\">現在パーティーに編成中</p>":"<button class=\"secondary-button\" id=\"party-edit\">パーティーに編成</button>"}<button class="secondary-button" id="level-up">レベルアップ（◆ 100）</button>`);
+  showDialog(`<div class="eyebrow">CHARACTER PROFILE</div>${portrait(c,"portrait-large")}<h2>${c.name}</h2><p>${c.title}<br>属性：${c.element} ／ 役割：${c.role}<br>レベル：${level}<br>HP ${c.hp+level*35} · ATK ${c.atk+level*8} · DEF ${c.def+level*5}</p><p><b>${c.skill}</b><br>${c.skillText}</p>${inParty?"<p class=\"party-state\">現在パーティーに編成中</p>":"<button class=\"secondary-button\" id=\"party-edit\">パーティーに編成</button>"}<button class="secondary-button" id="level-up">レベルアップ（◆ 100）</button>`);
   if(!inParty)$("#party-edit").addEventListener("click",()=>editParty(id));
   $("#level-up").addEventListener("click",()=>{if(state.gems<100){$("#dialog-content").insertAdjacentHTML("beforeend","<p>星晶石が足りません。</p>");return;}state.gems-=100;state.levels[id]=(state.levels[id]||1)+1;persist();showCharacter(id);});
 }
