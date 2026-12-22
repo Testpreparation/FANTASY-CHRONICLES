@@ -228,6 +228,7 @@ function enemyAttackMotion(id,enemyId="slime",isBossSkill=false,instance=""){
   strike.style.setProperty("--dx",`${tx-sx}px`);strike.style.setProperty("--dy",`${ty-sy}px`);
   strike.setAttribute("aria-hidden","true");field.appendChild(strike);
   if(isBossSkill){
+    field.classList.remove("is-boss-impact");void field.offsetWidth;field.classList.add("is-boss-impact");setTimeout(()=>field.classList.remove("is-boss-impact"),560);
     const shock=document.createElement("span");shock.className="boss-ground-shock";shock.style.setProperty("--sx",`${tx}px`);shock.style.setProperty("--sy",`${ty}px`);shock.setAttribute("aria-hidden","true");field.appendChild(shock);
     setTimeout(()=>shock.remove(),760);
   }
@@ -334,7 +335,7 @@ function attack(){
       }
     }else if(!battle.enemyWindup&&now>=battle.nextEnemyAt){
       battle.enemies.forEach(enemy=>{
-        const tick=tickBurn(enemy);enemy.hp=tick.hp;enemy.burn=tick.burn;
+        const tick=tickBurn(enemy);enemy.hp=tick.hp;enemy.burn=tick.burn;updateBossPhase(enemy);
         if(tick.damage){const node=$('[data-enemy-instance="'+enemy.instance+'"] .enemy-visual');if(node)battleFloat(node,"-"+tick.damage,"critical");}
       });
       battle.enemies=battle.enemies.filter(enemy=>enemy.hp>0);

@@ -542,3 +542,8 @@
 .enemy-guardian .enemy-visual.is-enraged{filter:drop-shadow(0 0 10px #e7a45b);animation:guardian-enrage 1.25s ease-in-out infinite alternate}
 @keyframes guardian-enrage{from{filter:drop-shadow(0 0 4px #d99a58)}to{filter:drop-shadow(0 0 15px #efb45f) brightness(1.12)}}
 @media(prefers-reduced-motion:reduce){.enemy-guardian .enemy-visual.is-enraged{animation:none!important}}
+
+/* A restrained camera impact for boss-wide attacks. */
+.battle-field.is-boss-impact{animation:battle-camera-impact .52s cubic-bezier(.36,.07,.19,.97)}
+@keyframes battle-camera-impact{0%,100%{transform:translate3d(0,0,0)}18%{transform:translate3d(-4px,2px,0)}36%{transform:translate3d(4px,-2px,0)}54%{transform:translate3d(-3px,1px,0)}72%{transform:translate3d(2px,-1px,0)}}
+@media(prefers-reduced-motion:reduce){.battle-field.is-boss-impact{animation:none!important}}
