@@ -12,14 +12,14 @@ function persist(){saveGame(state);renderStatus();}
 function renderStatus(){
   $("#player-rank").textContent=state.rank;$("#gem-count").textContent=state.gems;$("#gacha-gems").textContent=state.gems;
   $("#guild-battles").textContent=state.wins;$("#guild-summons").textContent=state.summons;$("#guild-level").textContent=state.rank;
-  $("#collection-count").textContent=state.owned.length;
+  $("#collection-count").textContent=state.owned.length;$("#collection-total").textContent=CHARACTERS.length;
 }
 function portrait(c){return `<div class="portrait ${c.tone||""}">${c.icon}</div>`;}
 function renderHome(){
   $("#home-party").innerHTML=state.party.map(id=>character(id)).filter(Boolean).map(c=>`<div class="party-card">${portrait(c)}<b>${c.name}</b><small>★ ${c.rarity} · ${c.role}</small></div>`).join("");
 }
 function renderCharacters(){
-  $("#character-grid").innerHTML=owned().map(c=>`<article class="character-card">${portrait(c)}<div class="rarity">${"★".repeat(c.rarity)}${"☆".repeat(3-c.rarity)}</div><h3>${c.name}</h3><p>${c.title} · ${c.role}</p><button class="secondary-button" data-character="${c.id}">詳細を見る</button></article>`).join("");
+  $("#character-grid").innerHTML=owned().map(c=>`<article class="character-card">${portrait(c)}<div class="rarity">${"★".repeat(c.rarity)}${"☆".repeat(3-c.rarity)}</div><h3>${c.name}</h3><p>${c.title} · ${c.role}</p><small class="party-state">${state.party.includes(c.id)?"編成中":"待機中"}</small><button class="secondary-button" data-character="${c.id}">詳細を見る</button></article>`).join("");
 }
 function navigate(screen){
   $$(".screen").forEach(el=>el.classList.toggle("active",el.dataset.screen===screen));
@@ -34,9 +34,21 @@ document.addEventListener("click",e=>{
 });
 function showDialog(html){$("#dialog-content").innerHTML=html;$("#result-dialog").showModal();}
 $("#dialog-close").addEventListener("click",()=>$("#result-dialog").close());
+function editParty(id){
+  const c=character(id);
+  showDialog(`<div class="eyebrow">PARTY FORMATION</div><h2>編成を変更</h2><p>${c.name}と入れ替える仲間を選んでください。</p><div class="party-replace-list">${state.party.map(slotId=>{const slot=character(slotId);return `<button class="secondary-button" data-replace="${slotId}">${slot.name} と入れ替える</button>`;}).join("")}</div>`);
+  $("#dialog-content").querySelectorAll("[data-replace]").forEach(button=>button.addEventListener("click",()=>{
+    const replaceId=button.dataset.replace;
+    state.party=state.party.map(memberId=>memberId===replaceId?id:memberId);
+    persist();
+    renderHome();
+    renderCharacters();
+    showCharacter(id);
+  }));
+}
 function showCharacter(id){
   const c=character(id);const level=state.levels[id]||1;
-  showDialog(`<div class="eyebrow">CHARACTER PROFILE</div>${portrait(c)}<h2>${c.name}</h2><p>${c.title}<br>属性：${c.element} ／ 役割：${c.role}<br>レベル：${level}<br>HP ${c.hp+level*35} · ATK ${c.atk+level*8} · DEF ${c.def+level*5}</p><p><b>${c.skill}</b><br>${c.skillText}</p><button class="secondary-button" id="level-up">レベルアップ（◆ 100）</button>`);
+  const inParty=state.party.includes(id);\n  showDialog(`<div class="eyebrow">CHARACTER PROFILE</div>${portrait(c)}<h2>${c.name}</h2><p>${c.title}<br>属性：${c.element} ／ 役割：${c.role}<br>レベル：${level}<br>HP ${c.hp+level*35} · ATK ${c.atk+level*8} · DEF ${c.def+level*5}</p><p><b>${c.skill}</b><br>${c.skillText}</p>${inParty?"<p class=\"party-state\">現在パーティーに編成中</p>":"<button class=\"secondary-button\" id=\"party-edit\">パーティーに編成</button>"}<button class="secondary-button" id="level-up">レベルアップ（◆ 100）</button>`);\n  if(!inParty)$("#party-edit").addEventListener("click",()=>editParty(id));
   $("#level-up").addEventListener("click",()=>{if(state.gems<100){$("#dialog-content").insertAdjacentHTML("beforeend","<p>星晶石が足りません。</p>");return;}state.gems-=100;state.levels[id]=(state.levels[id]||1)+1;persist();showCharacter(id);});
 }
 function createBattle(){
