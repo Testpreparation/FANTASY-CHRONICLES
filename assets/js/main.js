@@ -40,7 +40,18 @@ function showCharacter(id){
   $("#level-up").addEventListener("click",()=>{if(state.gems<100){$("#dialog-content").insertAdjacentHTML("beforeend","<p>星晶石が足りません。</p>");return;}state.gems-=100;state.levels[id]=(state.levels[id]||1)+1;persist();showCharacter(id);});
 }
 function createBattle(){
-  battle={wave:0,enemies:[],turn:0,finished:false,party:state.party.map(id=>({id,hp:character(id).hp+((state.levels[id]||1)-1)*35,max:character(id).hp+((state.levels[id]||1)-1)*35,gauge:0}))};
+  battle={
+    wave:0,enemies:[],turn:0,finished:false,
+    party:state.party.map(id=>{
+      const c=character(id);
+      const level=state.levels[id]||1;
+      const max=c.hp+(level-1)*35;
+      return {id,hp:max,max,gauge:0};
+    })
+  };
+  $("#battle-action").disabled=false;
+  $("#auto-toggle").disabled=false;
+  $("#retreat-button").textContent="撤退";
   nextWave();navigate("battle");startAuto();
 }
 function nextWave(){
@@ -76,20 +87,43 @@ function attack(){
 }
 function useSkill(id){
   if(!battle||battle.finished)return;
-  const p=battle.party.find(x=>x.id===id);if(!p||p.gauge<100||p.hp<=0)return;
-  const c=character(id);p.gauge=0;
-  if(c.role==="ヒーラー")battle.party.forEach(x=>x.hp=Math.min(x.max,x.hp+260));
-  else if(c.role==="タンク")battle.party.forEach(x=>x.hp=Math.min(x.max,x.hp+90));
-  else if(c.role==="サポーター")battle.party.forEach(x=>x.hp=Math.min(x.max,x.hp+130));
-  else if(battle.enemies[0])battle.enemies[0].hp-=c.atk*3;
+  const p=battle.party.find(x=>x.id===id);
+  if(!p||p.gauge<100||p.hp<=0)return;
+  const c=character(id);
+  p.gauge=0;
+  if(c.role==="ヒーラー"){
+    battle.party.forEach(x=>x.hp=Math.min(x.max,x.hp+Math.round(x.max*.32)));
+  }else if(c.role==="タンク"){
+    p.hp=Math.min(p.max,p.hp+Math.round(p.max*.25));
+    battle.party.forEach(x=>x.hp=Math.min(x.max,x.hp+Math.round(x.max*.08)));
+  }else if(c.role==="サポーター"){
+    battle.party.forEach(x=>x.gauge=Math.min(100,x.gauge+20));
+  }else{
+    if(battle.enemies[0])battle.enemies[0].hp-=Math.round(c.atk*2.8);
+  }
   $("#battle-message").textContent=`${c.name}の「${c.skill}」！`;
   battle.enemies=battle.enemies.filter(e=>e.hp>0);
-  if(!battle.enemies.length){battle.wave++;if(battle.wave>=3){winBattle();return;}nextWave();}
-  else renderBattle();
+  if(!battle.enemies.length){
+    battle.wave++;
+    if(battle.wave>=3){winBattle();return;}
+    nextWave();
+  }else{
+    renderBattle();
+  }
 }
 function startAuto(){stopAuto();if(auto)autoTimer=setInterval(attack,1800);}
 function stopAuto(){if(autoTimer)clearInterval(autoTimer);autoTimer=null;}
-function finishBattle(message){stopAuto();if(!battle)return;battle.finished=true;$("#battle-message").textContent=message;$("#enemy-line").innerHTML="";$("#battle-party").innerHTML="";$("#battle-actions")?.remove();}
+function finishBattle(message){
+  stopAuto();
+  if(!battle)return;
+  battle.finished=true;
+  $("#battle-message").textContent=message;
+  $("#enemy-line").innerHTML="";
+  $("#battle-party").innerHTML="";
+  $("#battle-action").disabled=true;
+  $("#auto-toggle").disabled=true;
+  $("#retreat-button").textContent="冒険へ戻る";
+}
 function winBattle(){
   finishBattle("勝利！星の光が仲間を包み込む。");
   state.wins++;state.gems+=100;state.exp+=50;state.rank=1+Math.floor(state.exp/200);state.cleared=true;persist();
@@ -99,7 +133,14 @@ function loseBattle(){finishBattle("仲間たちは力尽きてしまった…�
 $("#start-battle").addEventListener("click",()=>{if(state.party.length!==5){showDialog("<h2>編成を確認してください</h2><p>バトルには5人の仲間が必要です。</p>");return;}createBattle();});
 $("#battle-action").addEventListener("click",attack);
 $("#auto-toggle").addEventListener("click",()=>{auto=!auto;$("#auto-toggle").textContent=`AUTO：${auto?"ON":"OFF"}`;if(auto)startAuto();else stopAuto();});
-$("#retreat-button").addEventListener("click",()=>{stopAuto();battle=null;navigate("adventure");});
+$("#retreat-button").addEventListener("click",()=>{
+  stopAuto();
+  battle=null;
+  $("#battle-action").disabled=false;
+  $("#auto-toggle").disabled=false;
+  $("#retreat-button").textContent="撤退";
+  navigate("adventure");
+});
 $("#battle-party").addEventListener("click",e=>{const b=e.target.closest("[data-skill]");if(b)useSkill(b.dataset.skill);});
 function summonOne(){
   if(state.gems<150){showDialog("<h2>星晶石が足りません</h2><p>冒険を進めて星晶石を集めましょう。</p>");return;}
