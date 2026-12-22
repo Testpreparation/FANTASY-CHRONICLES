@@ -63,8 +63,8 @@ export function renderCharacterArt(c){
  <g class="art-hair-back">${backHair}</g>
  <path d="M49 72q-1-37 39-40 40 2 42 42l-7 42q-10 25-34 26-26-2-35-27z" fill="#f6d5c7" stroke="#d6a99d" stroke-width="1.3"/>
  <g class="art-face"><path d="M57 100q-6 8-1 16" fill="none" stroke="#e6b8aa" stroke-width="1.2"/><path d="M121 100q6 8 1 16" fill="none" stroke="#e6b8aa" stroke-width="1.2"/><ellipse cx="60" cy="101" rx="8" ry="4" fill="#e99e9e" opacity=".3"/><ellipse cx="118" cy="101" rx="8" ry="4" fill="#e99e9e" opacity=".3"/></g>
- <g class="art-eyes">${eyes}</g><path d="M84 111q5 4 10 0" fill="none" stroke="#b8757b" stroke-width="1.7" stroke-linecap="round"/>
- <g class="art-hair-front">${frontHair}</g><g class="art-accessory">${ornament}</g>
+ <g class="art-eyes">${eyes}</g><g class="art-eyelids" stroke="${p.hair}" stroke-width="3.2" stroke-linecap="round" fill="none"><path d="M58 85q10-8 19 0m10 0q10-8 19 0"/></g><g class="art-mouth"><path d="M83 111q6 7 12 0" fill="none" stroke="#b8757b" stroke-width="1.8" stroke-linecap="round"/><path d="M86 114q3 2 6 0" fill="none" stroke="#e7a2a0" stroke-width="1" stroke-linecap="round"/></g>
+ <g class="art-hair-front">${frontHair}<path d="M70 35q-12 18-9 39m34-43q12 17 10 34" fill="none" stroke="${p.light}" stroke-opacity=".62" stroke-width="1.8" stroke-linecap="round"/></g><g class="art-accessory">${ornament}</g>
  <g class="art-glimmer" fill="#fff"><circle cx="35" cy="70" r="2"/><circle cx="145" cy="137" r="2.5"/><path d="M28 151v8m-4-4h8M151 25v8m-4-4h8" stroke="#fff" stroke-width="1.5"/></g>
  </svg>`;
 }
