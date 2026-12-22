@@ -132,7 +132,7 @@ function battleProjectile(id,kind="attack"){
   effect.setAttribute("aria-hidden","true");field.appendChild(effect);
   setTimeout(()=>effect.remove(),kind==="skill"?900:650);
 }
-function enemyAttackMotion(id){
+function enemyAttackMotion(id,enemyId="slime",isBossSkill=false){
   const field=$(".battle-field"),enemy=$(".enemy-visual"),target=$(`[data-battle-figure="${id}"]`);
   if(!field||!enemy||!target)return;
   battlePulse(enemy,"is-attacking");
@@ -140,11 +140,15 @@ function enemyAttackMotion(id){
   const sx=a.left+a.width*.48-f.left,sy=a.top+a.height*.58-f.top;
   const tx=b.left+b.width*.52-f.left,ty=b.top+b.height*.42-f.top;
   const strike=document.createElement("span");
-  strike.className="enemy-strike";
+  strike.className=`enemy-strike enemy-${enemyId} ${isBossSkill?"is-boss-skill":""}`;
   strike.style.setProperty("--sx",`${sx}px`);strike.style.setProperty("--sy",`${sy}px`);
   strike.style.setProperty("--dx",`${tx-sx}px`);strike.style.setProperty("--dy",`${ty-sy}px`);
   strike.setAttribute("aria-hidden","true");field.appendChild(strike);
-  setTimeout(()=>strike.remove(),540);
+  if(isBossSkill){
+    const shock=document.createElement("span");shock.className="boss-ground-shock";shock.style.setProperty("--sx",`${tx}px`);shock.style.setProperty("--sy",`${ty}px`);shock.setAttribute("aria-hidden","true");field.appendChild(shock);
+    setTimeout(()=>shock.remove(),760);
+  }
+  setTimeout(()=>strike.remove(),isBossSkill?680:540);
 }
 function showVictoryPose(){
   const field=$(".battle-field"),figures=$("#battle-allies .battle-figure");
@@ -198,12 +202,14 @@ function attack(){
   });
   battle.enemies=battle.enemies.filter(e=>e.hp>0);
   const incoming=[];
-  if(battle.enemies.length&&battle.turn%2===1){
+  const counterEnemy=battle.enemies[0];
+  const bossSkill=Boolean(counterEnemy?.id==="guardian"&&battle.turn%4===1);
+  if(counterEnemy&&battle.turn%2===1){
     battle.party.forEach(p=>{
       if(p.hp<=0)return;
-      const damage=battle.enemies[0].atk;
+      const damage=Math.round(counterEnemy.atk*(bossSkill?1.65:1));
       p.hp=Math.max(0,p.hp-damage);
-      incoming.push({id:p.id,damage});
+      incoming.push({id:p.id,damage,enemyId:counterEnemy.id,bossSkill});
     });
   }
   battle.turn++;
@@ -221,8 +227,9 @@ function attack(){
   }else if(totalDamage>0){
     battleBanner("ENEMY DOWN","skill");
   }
+  if(incoming.some(hit=>hit.bossSkill))battleBanner("GUARDIAN · EARTHQUAKE","boss");
   incoming.forEach(hit=>{
-    enemyAttackMotion(hit.id);
+    enemyAttackMotion(hit.id,hit.enemyId,hit.bossSkill);
     const unit=$(`[data-skill="${hit.id}"]`);
     if(unit){battlePulse(unit,"is-hit");battleFloat(unit,"-"+hit.damage,"received");}const figure=$(`[data-battle-figure="${hit.id}"]`);if(figure){battlePulse(figure,"is-hit");battleFloat(figure,"-"+hit.damage,"received");}
   });
