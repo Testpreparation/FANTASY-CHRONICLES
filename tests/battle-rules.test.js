@@ -9,3 +9,12 @@ test("slime singles out one target and wolf attacks two",()=>{const party=[0,1,2
 test("guardian earthquake targets all living party members",()=>{assert.deepEqual(selectEnemyTargets("guardian",[0,2,4],1,true),[0,2,4]);assert.deepEqual(selectEnemyTargets("guardian",[0,2,4],3,false),[2,4]);});
 test("poison ticks for two turns then expires",()=>{const a=tickPoison({hp:1000,poison:{turns:2,damage:40}});assert.deepEqual(a,{hp:960,poison:{turns:1,damage:40},damage:40});assert.deepEqual(tickPoison({hp:a.hp,poison:a.poison}),{hp:920,poison:null,damage:40});});
 test("poison does not damage defeated units and clamps at zero",()=>{assert.deepEqual(tickPoison({hp:0,poison:{turns:2,damage:40}}),{hp:0,poison:null,damage:0});assert.deepEqual(tickPoison({hp:12,poison:{turns:2,damage:40}}),{hp:0,poison:{turns:1,damage:40},damage:12});});
+
+import {CHARACTERS,ENEMIES} from "../assets/js/data.js";
+test("each encounter survives more than two full opening-party attacks",()=>{
+  const party=["luna","kael","sylph","mira","noct"].map(id=>CHARACTERS.find(c=>c.id===id));
+  for(const enemy of ENEMIES){
+    const openingDamage=party.reduce((sum,c)=>sum+Math.round((c.atk+8)*getElementMultiplier(c.element,enemy.element)),0);
+    assert.ok(enemy.hp>openingDamage*2,enemy.name+" should not be defeated in only two turns");
+  }
+});
