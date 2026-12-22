@@ -32,15 +32,16 @@
 .art-hair-back{transform-origin:80px 55px;animation:art-hair-sway 4.5s ease-in-out infinite}
 .art-hair-front{transform-origin:80px 55px;animation:art-hair-sway 4.5s ease-in-out infinite reverse}
 .art-accessory{transform-origin:116px 55px;animation:art-sparkle 2.6s ease-in-out infinite}
-.art-eyes{transform-origin:80px 82px;animation:art-blink 5.2s infinite}
+.art-eyes{transform-origin:80px 82px}.art-eyelids{transform-box:fill-box;transform-origin:center;opacity:0;animation:art-eyelid-blink 5.2s infinite}.art-mouth{transform-origin:89px 112px;animation:art-mouth-idle 4.2s ease-in-out infinite}
 @keyframes art-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.8px)}}
 @keyframes art-hair-sway{0%,100%{transform:rotate(0)}50%{transform:rotate(1.3deg)}}
 @keyframes art-sparkle{0%,100%{opacity:.75;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
-@keyframes art-blink{0%,45%,49%,100%{transform:scaleY(1)}47%,48%{transform:scaleY(.12)}}
+@keyframes art-eyelid-blink{0%,44%,48%,100%{opacity:0;transform:scaleY(.15)}46%,47%{opacity:1;transform:scaleY(1)}}
+@keyframes art-mouth-idle{0%,100%{transform:translateY(0) scaleX(1)}50%{transform:translateY(.35px) scaleX(1.04)}}
 .portrait-large{width:190px;height:190px;border-radius:18px}
 .character-card .portrait{width:92px;height:92px}
 @media(min-width:800px){.portrait-large{width:220px;height:220px}}
-@media(prefers-reduced-motion:reduce){.art-body,.art-hair-back,.art-hair-front,.art-accessory,.art-eyes{animation:none}}
+@media(prefers-reduced-motion:reduce){.art-body,.art-hair-back,.art-hair-front,.art-accessory,.art-eyelids,.art-mouth{animation:none}}
 
 /* Full-body character artwork presentation */
 .character-art{object-fit:contain;transform-origin:50% 50%}
