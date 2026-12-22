@@ -1,13 +1,14 @@
 import { CHARACTERS, ENEMIES } from "./data.js";
 import { renderCharacterArt } from "./character-art.js";
 import { renderEnemyArt } from "./enemy-art.js";
-import { calculateElementalDamage, getElementMultiplier, getAdvantageElement, calculateIncomingDamage, selectEnemyTargets, tickPoison } from "./battle-rules.js";
+import { ELEMENTS, ELEMENT_INFO, calculateElementalDamage, getElementMultiplier, getAdvantageElement, calculateIncomingDamage, selectEnemyTargets, tickPoison } from "./battle-rules.js";
 import { loadGame, saveGame, exportGame, importGame } from "./storage.js";
 let state=loadGame();
 let battle=null;
 let auto=true;
 let autoTimer=null;
 let featuredIndex=0;
+let characterElementFilter="all";
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
 const character=id=>CHARACTERS.find(c=>c.id===id);
@@ -27,6 +28,7 @@ function renderAdventure(){
   if(start)start.innerHTML=state.cleared?"もう一度挑戦 <span>›</span>":"クエストに出発 <span>›</span>";
 }
 function portrait(c,size=""){return `<div class="portrait ${c.tone||""} ${size}" data-character-art="${c.id}">${renderCharacterArt(c)}</div>`;}
+function elementBadge(element){const info=ELEMENT_INFO[element];return info?`<span class="element-badge element-tone-${info.tone}"><span aria-hidden="true">${info.symbol}</span>${info.name}</span>`:`<span class="element-badge">無属性</span>`;}
 function renderHome(){
   const party=state.party.map(character).filter(Boolean);
   if(featuredIndex>=party.length)featuredIndex=0;
@@ -46,8 +48,20 @@ $("#home-featured-character").addEventListener("click",e=>{
   if(art){art.classList.remove("is-reacting");void art.offsetWidth;art.classList.add("is-reacting");}
 });
 function renderCharacters(){
-  $("#character-grid").innerHTML=owned().map(c=>`<article class="character-card">${portrait(c)}<div class="rarity">${"★".repeat(c.rarity)}${"☆".repeat(3-c.rarity)}</div><h3>${c.name}</h3><p>${c.title} · ${c.role}</p><small class="party-state">${state.party.includes(c.id)?"編成中":"待機中"}</small><button class="secondary-button" data-character="${c.id}">詳細を見る</button></article>`).join("");
+  const filters=$("#character-element-filters");
+  if(filters){
+    filters.innerHTML=[`<button type="button" class="element-filter ${characterElementFilter==="all"?"is-selected":""}" data-element-filter="all" aria-pressed="${characterElementFilter==="all"}">すべて</button>`,...ELEMENTS.map(element=>{const info=ELEMENT_INFO[element];return `<button type="button" class="element-filter ${characterElementFilter===element?"is-selected":""}" data-element-filter="${element}" aria-pressed="${characterElementFilter===element}"><span aria-hidden="true">${info.symbol}</span>${element}</button>`;})].join("");
+  }
+  const characters=owned().filter(c=>characterElementFilter==="all"||c.element===characterElementFilter);
+  $("#character-grid").innerHTML=characters.map(c=>`<article class="character-card">${portrait(c)}<div class="rarity">${"★".repeat(c.rarity)}${"☆".repeat(3-c.rarity)}</div><h3>${c.name}</h3><div class="character-card-meta">${elementBadge(c.element)}<span>${c.role}</span></div><p>${c.title}</p><small class="party-state">${state.party.includes(c.id)?"編成中":"待機中"}</small><button class="secondary-button" data-character="${c.id}">詳細を見る</button></article>`).join("");
+  if(!characters.length)$("#character-grid").innerHTML=`<p class="empty-collection">この属性の仲間はまだいません。</p>`;
 }
+$("#character-element-filters")?.addEventListener("click",e=>{
+  const filter=e.target.closest("[data-element-filter]");
+  if(!filter)return;
+  characterElementFilter=filter.dataset.elementFilter;
+  renderCharacters();
+});
 function navigate(screen){
   $$(".screen").forEach(el=>el.classList.toggle("active",el.dataset.screen===screen));
   $$(".nav-item").forEach(el=>el.classList.toggle("selected",el.dataset.navigate===screen));
@@ -76,7 +90,7 @@ function editParty(id){
 function showCharacter(id){
   const c=character(id);const level=state.levels[id]||1;
   const inParty=state.party.includes(id);
-  showDialog(`<div class="eyebrow">CHARACTER PROFILE</div>${portrait(c,"portrait-large")}<h2>${c.name}</h2><p>${c.title}<br>属性：${c.element} ／ 役割：${c.role}<br>レベル：${level}<br>HP ${c.hp+level*35} · ATK ${c.atk+level*8} · DEF ${c.def+level*5}</p><p><b>${c.skill}</b><br>${c.skillText}</p>${inParty?"<p class=\"party-state\">現在パーティーに編成中</p>":"<button class=\"secondary-button\" id=\"party-edit\">パーティーに編成</button>"}<button class="secondary-button" id="level-up">レベルアップ（◆ 100）</button>`);
+  showDialog(`<div class="eyebrow">CHARACTER PROFILE</div>${portrait(c,"portrait-large")}<h2>${c.name}</h2><p>${c.title}<br>${elementBadge(c.element)} ／ 役割：${c.role}<br>レベル：${level}<br>HP ${c.hp+level*35} · ATK ${c.atk+level*8} · DEF ${c.def+level*5}</p><p><b>${c.skill}</b><br>${c.skillText}</p>${inParty?"<p class=\"party-state\">現在パーティーに編成中</p>":"<button class=\"secondary-button\" id=\"party-edit\">パーティーに編成</button>"}<button class="secondary-button" id="level-up">レベルアップ（◆ 100）</button>`);
   if(!inParty)$("#party-edit").addEventListener("click",()=>editParty(id));
   $("#level-up").addEventListener("click",()=>{if(state.gems<100){$("#dialog-content").insertAdjacentHTML("beforeend","<p>星晶石が足りません。</p>");return;}state.gems-=100;state.levels[id]=(state.levels[id]||1)+1;persist();showCharacter(id);});
 }
@@ -109,7 +123,7 @@ function nextWave(){
 }
 function renderBattle(){
   if(!battle)return;
-  $("#enemy-line").innerHTML=battle.enemies.map(e=>`<div class="enemy enemy-${e.id}" title="${e.name}"><div class="enemy-visual ${e.enraged?"is-enraged":""}">${renderEnemyArt(e)}</div><b class="enemy-name">${e.name}</b><small class="enemy-element">属性 ${e.element||"無"} · 弱点 ${getAdvantageElement(e.element)||"なし"}</small><div class="enemy-hp"><i style="width:${Math.max(0,e.hp/e.max*100)}%"></i></div><small class="enemy-hp-value">${Math.max(0,e.hp)} / ${e.max}</small></div>`).join("");
+  $("#enemy-line").innerHTML=battle.enemies.map(e=>`<div class="enemy enemy-${e.id}" title="${e.name}"><div class="enemy-visual ${e.enraged?"is-enraged":""}">${renderEnemyArt(e)}</div><b class="enemy-name">${e.name}</b><small class="enemy-element">${ELEMENT_INFO[e.element]?.symbol||"◇"} ${e.element||"無"}属性 · 弱点 ${getAdvantageElement(e.element)||"なし"}</small><div class="enemy-hp"><i style="width:${Math.max(0,e.hp/e.max*100)}%"></i></div><small class="enemy-hp-value">${Math.max(0,e.hp)} / ${e.max}</small></div>`).join("");
   $("#battle-allies").innerHTML=battle.party.map((p,index)=>{const c=character(p.id);return `<div class="battle-figure figure-${p.id} ${p.hp<=0?"is-down":""}" data-battle-figure="${p.id}" style="--figure-order:${index}" aria-label="${c.name}"><div class="battle-figure-art">${renderCharacterArt(c)}</div><span class="battle-figure-name">${c.name}</span></div>`;}).join("");
   $("#battle-party").innerHTML=battle.party.map(p=>{const c=character(p.id);return `<button class="battle-unit ${p.gauge>=100?"skill-ready":""}" data-skill="${p.id}" title="${p.gauge>=100?"タップしてスキル発動":"スキルゲージ"}">${portrait(c)}<b>${c.name}</b><div class="hp-bar"><i style="width:${Math.max(0,p.hp/p.max*100)}%"></i></div><div class="skill-bar"><i style="width:${p.gauge}%"></i></div><small class="skill-label">${p.gauge>=100?"SKILL READY":"SKILL"}</small><span class="unit-status">${p.poison?.turns>0?'<small class="status-label poison">POISON · '+p.poison.turns+'</small>':''}${battle.partyDefenseTurns>0?'<small class="status-label defense">DEF UP · '+battle.partyDefenseTurns+'</small>':''}</span></button>`;}).join("");
 }

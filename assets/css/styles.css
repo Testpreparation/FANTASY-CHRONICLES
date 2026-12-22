@@ -437,3 +437,22 @@
 .battle-aura.element-雷{color:#f6dc7a}
 .battle-skill-cutin.element-土{--cutin-glow:#d6b17b;background:linear-gradient(105deg,#51402ded,#91734bc9 45%,transparent)}
 .battle-skill-cutin.element-雷{--cutin-glow:#ffe27b;background:linear-gradient(105deg,#5c4d26ed,#b69a4dc9 45%,transparent)}
+
+
+/* Seven-element collection filters and readable affinity labels */
+.character-element-filters{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 18px}
+.element-filter{min-height:38px;padding:7px 12px;border:1px solid #e5d8c3;border-radius:999px;background:#fffdf8;color:#786a59;font:700 12px "Noto Sans JP",sans-serif;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.element-filter span{margin-right:4px}
+.element-filter.is-selected{background:linear-gradient(135deg,#f6e4c2,#fff5dc);border-color:#caa66c;color:#76552c;box-shadow:0 2px 8px #9d80501c}
+.element-filter:focus-visible{outline:3px solid #8ab5d0;outline-offset:2px}
+.character-card-meta{display:flex;justify-content:center;align-items:center;gap:8px;margin:5px 0 2px;color:#8d806e;font-size:10px}
+.element-badge{display:inline-flex;align-items:center;gap:4px;width:max-content;padding:3px 8px;border:1px solid #e6d9c4;border-radius:999px;background:#fffaf0;color:#776349;font-size:11px;font-weight:800;line-height:1.35;vertical-align:middle;white-space:nowrap}
+.element-tone-fire{background:#fff0e8;border-color:#f0c1a7;color:#b65e3e}
+.element-tone-wind{background:#edf7e9;border-color:#c7dfbd;color:#56804d}
+.element-tone-earth{background:#f5eee3;border-color:#deccb0;color:#8a6840}
+.element-tone-thunder{background:#fff8dc;border-color:#ecd98b;color:#9b7a25}
+.element-tone-water{background:#eaf6fc;border-color:#bfdeed;color:#4e83a4}
+.element-tone-light{background:#fff8dc;border-color:#eddda0;color:#a18135}
+.element-tone-dark{background:#f1edf8;border-color:#d5c9e8;color:#79639c}
+.empty-collection{grid-column:1/-1;padding:28px 12px;text-align:center;color:#9a8c79}
+@media(max-width:600px){.character-element-filters{gap:5px}.element-filter{min-height:36px;padding:6px 9px;font-size:11px}.character-card-meta{font-size:9px}}

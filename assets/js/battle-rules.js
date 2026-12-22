@@ -1,4 +1,13 @@
 export const ELEMENTS=Object.freeze(["火","風","土","雷","水","光","闇"]);
+export const ELEMENT_INFO=Object.freeze({
+  火:Object.freeze({symbol:"🔥",name:"火",tone:"fire"}),
+  風:Object.freeze({symbol:"🌿",name:"風",tone:"wind"}),
+  土:Object.freeze({symbol:"⛰",name:"土",tone:"earth"}),
+  雷:Object.freeze({symbol:"⚡",name:"雷",tone:"thunder"}),
+  水:Object.freeze({symbol:"💧",name:"水",tone:"water"}),
+  光:Object.freeze({symbol:"☀",name:"光",tone:"light"}),
+  闇:Object.freeze({symbol:"🌙",name:"闇",tone:"dark"})
+});
 // Five-element cycle: 火 → 風 → 土 → 雷 → 水 → 火. 光 and 闇 counter each other.
 const ELEMENT_ADVANTAGE=Object.freeze({火:"風",風:"土",土:"雷",雷:"水",水:"火",光:"闇",闇:"光"});
 export function getElementMultiplier(attackerElement,defenderElement){

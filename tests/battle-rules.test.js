@@ -5,6 +5,7 @@ import {
   getElementMultiplier,
   getAdvantageElement,
   ELEMENTS,
+  ELEMENT_INFO,
   calculateElementalDamage,
   calculateIncomingDamage,
   selectEnemyTargets,
@@ -26,6 +27,8 @@ test("elemental triangle gives 25% advantage and 20% disadvantage",()=>{
 test("the game defines seven distinct elements",()=>{
   assert.deepEqual(ELEMENTS,["火","風","土","雷","水","光","闇"]);
   assert.equal(new Set(ELEMENTS).size,7);
+  assert.deepEqual(ELEMENTS.map(element=>ELEMENT_INFO[element].name),ELEMENTS);
+  assert.ok(ELEMENTS.every(element=>ELEMENT_INFO[element].symbol&&ELEMENT_INFO[element].tone));
   assert.ok(CHARACTERS.every(c=>ELEMENTS.includes(c.element)));
   assert.ok(ENEMIES.every(e=>ELEMENTS.includes(e.element)));
 });
