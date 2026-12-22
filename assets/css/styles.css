@@ -352,3 +352,16 @@
 .enemy-visual.is-enrage-flash{animation:enemy-enrage-awaken .72s cubic-bezier(.2,.8,.2,1)}
 @keyframes enemy-enrage-awaken{0%{transform:scale(1);filter:brightness(1)}28%{transform:scale(1.16);filter:brightness(1.9) drop-shadow(0 0 22px #ff8e64)}62%{transform:scale(.97)}100%{transform:scale(1);filter:drop-shadow(0 0 13px #f28c67) saturate(1.18)}}
 @media(prefers-reduced-motion:reduce){.enemy-visual.is-enrage-flash{animation:none!important}}
+
+
+/* Enemy attack telegraph: readable anticipation before impact */
+.enemy-visual.is-telegraph .enemy-art{transform-origin:50% 90%}
+.enemy-visual.telegraph-slime .enemy-art{animation:telegraph-slime .38s ease-in-out both;filter:drop-shadow(0 0 10px #b8ef78)}
+.enemy-visual.telegraph-wolf .enemy-art{animation:telegraph-wolf .38s cubic-bezier(.2,.8,.2,1) both;filter:drop-shadow(0 0 12px #f18c73)}
+.enemy-visual.telegraph-guardian .enemy-art{animation:telegraph-guardian .38s ease-in-out both;filter:drop-shadow(0 0 14px #e9ca91)}
+.enemy-visual.is-boss-telegraph:after{content:"";position:absolute;inset:2% 8%;border:2px solid #ffe4a2;border-radius:48%;box-shadow:0 0 18px #ffd98a,inset 0 0 16px #ffd98a66;animation:boss-telegraph-ring .38s ease-out both;pointer-events:none}
+@keyframes telegraph-slime{0%,100%{transform:scale(1,1) translateY(0)}35%{transform:scale(1.16,.78) translateY(5px)}72%{transform:scale(.92,1.12) translateY(-5px)}}
+@keyframes telegraph-wolf{0%,100%{transform:translateX(0) scale(1)}35%{transform:translate(-8px,7px) scale(1.08,.92)}75%{transform:translate(4px,-2px) scale(1.02,1.04)}}
+@keyframes telegraph-guardian{0%,100%{transform:translateY(0) scale(1)}32%{transform:translateY(5px) scale(.94,1.08);filter:brightness(1.25)}72%{transform:translateY(-5px) scale(1.08);filter:brightness(1.7)}}
+@keyframes boss-telegraph-ring{0%{opacity:0;transform:scale(.65)}35%{opacity:1}100%{opacity:0;transform:scale(1.18)}}
+@media(prefers-reduced-motion:reduce){.enemy-visual.is-telegraph .enemy-art,.enemy-visual.is-boss-telegraph:after{animation:none!important}.enemy-visual.is-boss-telegraph:after{opacity:.65}}
