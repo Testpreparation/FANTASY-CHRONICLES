@@ -5,6 +5,8 @@ export const EQUIPMENT_SLOTS=6;
 export const GACHA_COST=150;
 export const TEN_GACHA_COST=1500;
 export const GACHA_PITY=200;
+export const GACHA_FEATURED_ID="luna";
+export const GACHA_FEATURED_RATE=0.014;
 export const GACHA_RATES=Object.freeze({3:0.03,2:0.18,1:0.79});
 export const DUPLICATE_SHARDS=Object.freeze({1:5,2:10,3:50});
 export const STAR_UPGRADE_COSTS=Object.freeze({1:20,2:30,3:50,4:80,5:120});
@@ -15,8 +17,14 @@ export function rollRarity(random=Math.random,guaranteeTwoStar=false){
   if(roll<GACHA_RATES[3]+GACHA_RATES[2])return 2;
   return 1;
 }
-export function chooseCharacter(pool,random=Math.random){
+export function chooseCharacter(pool,random=Math.random,featuredId=GACHA_FEATURED_ID){
   if(!Array.isArray(pool)||pool.length===0)throw new Error("召喚対象のキャラクターがいません。");
+  const featured=pool.find(c=>c.id===featuredId);
+  const others=pool.filter(c=>c.id!==featuredId);
+  if(featured&&others.length){
+    const roll=Math.max(0,Math.min(.999999999,Number(random())||0));
+    return roll<GACHA_FEATURED_RATE/GACHA_RATES[3]?featured:others[Math.min(others.length-1,Math.floor(((roll-GACHA_FEATURED_RATE/GACHA_RATES[3])/(1-GACHA_FEATURED_RATE/GACHA_RATES[3]))*others.length))];
+  }
   const index=Math.min(pool.length-1,Math.floor(Math.max(0,Math.min(.999999999,Number(random())||0))*pool.length));
   return pool[index];
 }

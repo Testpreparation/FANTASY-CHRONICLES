@@ -203,3 +203,11 @@ test("old version-one saves receive compatible six-star, rank and pity defaults"
   assert.equal(old.characterStars.luna,3);assert.deepEqual(old.characterRanks.luna,{rank:1,equipped:0});
   assert.equal(old.characterShards.luna,0);
 });
+
+import {GACHA_FEATURED_ID,GACHA_FEATURED_RATE,chooseCharacter} from "../assets/js/progression.js";
+test("pickup summon rate and 200-point exchange target are explicit",()=>{
+  assert.equal(GACHA_FEATURED_ID,"luna");assert.equal(GACHA_FEATURED_RATE,.014);
+  const pool=[{id:"luna"},{id:"kael"}];
+  assert.equal(chooseCharacter(pool,()=>0.46).id,"luna");
+  assert.equal(chooseCharacter(pool,()=>0.47).id,"kael");
+});

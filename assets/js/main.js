@@ -4,7 +4,7 @@ import { renderEnemyArt } from "./enemy-art.js";
 import { ELEMENTS, ELEMENT_INFO, calculateElementalDamage, getElementMultiplier, getAdvantageElement, calculateIncomingDamage, selectEnemyTargets, tickPoison, tickBurn, getEnemyAttackPattern, getBossPhase } from "./battle-rules.js";
 import { loadGame, saveGame, exportGame, importGame } from "./storage.js";
 import { ELEMENT_MATERIALS, getLevelUpCost, spendLevelUpResources, getSkillUpgradeCost, spendSkillUpgradeResources, grantQuestRewards } from "./economy.js";
-import { MAX_PLAYER_LEVEL, MAX_CHARACTER_RANK, MAX_CHARACTER_STARS, EQUIPMENT_SLOTS, GACHA_COST, TEN_GACHA_COST, GACHA_PITY, GACHA_RATES, rollRarity, chooseCharacter, getDuplicateShardReward, getStarUpgradeCost, equipRankPiece } from "./progression.js";
+import { MAX_PLAYER_LEVEL, MAX_CHARACTER_RANK, MAX_CHARACTER_STARS, EQUIPMENT_SLOTS, GACHA_COST, TEN_GACHA_COST, GACHA_PITY, GACHA_FEATURED_ID, GACHA_RATES, rollRarity, chooseCharacter, getDuplicateShardReward, getStarUpgradeCost, equipRankPiece } from "./progression.js";
 let state=loadGame();
 let battle=null;
 let auto=true;
@@ -548,7 +548,7 @@ function summonOne(guaranteeTwoStar=false){
   state.gems-=GACHA_COST;state.summons++;
   const rarity=rollRarity(Math.random,guaranteeTwoStar);
   const pool=CHARACTERS.filter(c=>c.rarity===rarity);
-  const c=chooseCharacter(pool);
+  const c=chooseCharacter(pool,Math.random,GACHA_FEATURED_ID);
   const isNew=!state.owned.includes(c.id);
   state.gachaPoints=Math.min(GACHA_PITY,(state.gachaPoints||0)+1);
   if(isNew){
@@ -570,17 +570,17 @@ function doSummon(count){
 }
 function exchangeGachaPoints(){
   if(state.gachaPoints<GACHA_PITY){showDialog("<h2>交換ポイントが足りません</h2><p>召喚ポイント200Ptで交換できます。</p>");return;}
-  const pool=CHARACTERS.filter(c=>c.rarity===3);
-  showDialog(`<div class="eyebrow">STARLIGHT EXCHANGE</div><h2>キャラクター交換</h2><p>召喚ポイント200Ptを消費して、★3キャラクターを1人選べます。</p><div class="exchange-list">${pool.map(c=>`<button class="secondary-button" data-exchange-character="${c.id}">${c.name} · ★★★</button>`).join("")}</div>`);
-  $("#dialog-content").querySelectorAll("[data-exchange-character]").forEach(button=>button.addEventListener("click",()=>{
-    const c=character(button.dataset.exchangeCharacter);
+  const c=character(GACHA_FEATURED_ID);
+  if(!c)return;
+  showDialog(`<div class="eyebrow">STARLIGHT EXCHANGE</div><h2>ピックアップ交換</h2><p>召喚ポイント200Ptを消費して、ピックアップ中の「${c.name}」を仲間にできます。</p><div class="exchange-list"><button class="secondary-button" id="confirm-exchange">${c.name} · ★★★ と交換する</button></div>`);
+  $("#confirm-exchange").addEventListener("click",()=>{
     state.gachaPoints-=GACHA_PITY;
     const isNew=!state.owned.includes(c.id);
     if(isNew){state.owned.push(c.id);state.levels[c.id]=1;state.characterStars[c.id]=c.rarity;state.characterRanks[c.id]={rank:1,equipped:0};state.characterShards[c.id]=0;}
     else state.characterShards[c.id]=(state.characterShards[c.id]||0)+getDuplicateShardReward(c.rarity);
     persist();renderCharacters();$("#result-dialog").close();
     $("#gacha-result").innerHTML=`<div class="pull-result">${portrait(c)}<b>${c.name}</b><small>${isNew?"NEW":"メモリー +"+getDuplicateShardReward(c.rarity)}</small></div>`;
-  }));
+  });
 }
 $("#single-pull").addEventListener("click",()=>doSummon(1));
 $("#ten-pull").addEventListener("click",()=>doSummon(10));
