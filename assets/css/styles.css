@@ -282,7 +282,7 @@
 .battle-skill-cutin.element-光{--cutin-glow:#fff0a5;background:linear-gradient(105deg,#66502bed,#b08c4dc9 45%,transparent)}
 .battle-skill-cutin.element-闇{--cutin-glow:#c3a5f5;background:linear-gradient(105deg,#34294fed,#65518ac9 45%,transparent)}
 .battle-action-banner.boss{background:linear-gradient(90deg,#692e3beF,#a84b4beF);color:#fff4d9;letter-spacing:.2em;box-shadow:0 0 20px #e58b6c88}
-.enemy-visual.is-boss-entry{animation:boss-arrival .82s cubic-bezier(.15,.8,.2,1) both;filter:drop-shadow(0 0 18px #ffca7a)}
+.enemy-visual.is-boss-entry{animation:boss-arrival .58s cubic-bezier(.15,.8,.2,1) both;filter:drop-shadow(0 0 18px #ffca7a)}
 @keyframes skill-cutin-in{0%{opacity:0;clip-path:inset(0 100% 0 0)}100%{opacity:1;clip-path:inset(0 0 0 0)}}
 @keyframes cutin-character{0%{opacity:0;transform:translateX(-35px) scale(.9)}100%{opacity:1;transform:translateX(0) scale(1)}}
 @keyframes cutin-copy{0%{opacity:0;transform:translateX(28px)}100%{opacity:1;transform:translateX(0)}}
