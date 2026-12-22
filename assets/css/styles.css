@@ -32,7 +32,9 @@
 .art-hair-back{transform-origin:80px 55px;animation:art-hair-sway 4.5s ease-in-out infinite}
 .art-hair-front{transform-origin:80px 55px;animation:art-hair-sway 4.5s ease-in-out infinite reverse}
 .art-accessory{transform-origin:116px 55px;animation:art-sparkle 2.6s ease-in-out infinite}
-.art-eyes{transform-origin:80px 82px}.art-eyelids{transform-box:fill-box;transform-origin:center;opacity:0;animation:art-eyelid-blink 5.2s infinite}.art-mouth{transform-origin:89px 112px;animation:art-mouth-idle 4.2s ease-in-out infinite}
+.art-head{transform-box:view-box;transform-origin:90px 100px;animation:art-head-idle 6.8s ease-in-out infinite}.art-eyes{transform-origin:80px 82px}.art-eyelids{transform-box:fill-box;transform-origin:center;opacity:0;animation:art-eyelid-blink 5.2s infinite}.art-mouth{transform-origin:89px 112px;animation:art-mouth-idle 4.2s ease-in-out infinite}.art-hair-strands{transform-origin:88px 38px;animation:art-strand-sway 3.8s ease-in-out infinite}
+@keyframes art-head-idle{0%,100%{transform:rotate(0)}35%{transform:rotate(-.65deg)}70%{transform:rotate(.35deg)}}
+@keyframes art-strand-sway{0%,100%{transform:translateX(0)}50%{transform:translateX(1.1px)}}
 @keyframes art-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.8px)}}
 @keyframes art-hair-sway{0%,100%{transform:rotate(0)}50%{transform:rotate(1.3deg)}}
 @keyframes art-sparkle{0%,100%{opacity:.75;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
@@ -41,7 +43,7 @@
 .portrait-large{width:190px;height:190px;border-radius:18px}
 .character-card .portrait{width:92px;height:92px}
 @media(min-width:800px){.portrait-large{width:220px;height:220px}}
-@media(prefers-reduced-motion:reduce){.art-body,.art-hair-back,.art-hair-front,.art-accessory,.art-eyelids,.art-mouth{animation:none}}
+@media(prefers-reduced-motion:reduce){.art-body,.art-head,.art-hair-back,.art-hair-front,.art-hair-strands,.art-accessory,.art-eyelids,.art-mouth{animation:none}}
 
 /* Full-body character artwork presentation */
 .character-art{object-fit:contain;transform-origin:50% 50%}
@@ -77,12 +79,16 @@
 .home-featured-art .character-art{width:100%;height:100%;overflow:visible;object-fit:contain;filter:drop-shadow(0 8px 9px #594d6230)}
 .home-featured-art.is-reacting{animation:companion-react .62s cubic-bezier(.2,.8,.2,1)}
 .home-featured-art.is-reacting .art-glimmer{animation:react-glimmer .62s ease-out}
+.home-featured-art.is-reacting .art-head{animation:companion-head-react .62s ease-out}
+.home-featured-art.is-reacting .art-mouth{animation:companion-smile .62s ease-out}
 .home-featured-caption{position:absolute;right:0;bottom:43px;display:flex;flex-direction:column;align-items:flex-end;color:#fff;text-shadow:0 1px 8px #51475b;font-family:"Shippori Mincho",serif}
 .home-featured-caption b{font-size:15px;letter-spacing:.12em}
 .home-featured-caption small{font:9px "Noto Sans JP";letter-spacing:.08em}
 .home-featured-controls{position:absolute;right:0;bottom:7px;display:flex;align-items:center;gap:9px;color:#fff;font-size:9px;text-shadow:0 1px 5px #51475b}
 .home-featured-controls button{width:28px;height:28px;border:1px solid #ffffffa8;border-radius:50%;background:#fff3;color:#fff;font-size:22px;line-height:1;cursor:pointer;backdrop-filter:blur(5px)}
 .home-featured-controls button:active{background:#ffffff70;transform:scale(.94)}
+@keyframes companion-head-react{0%,100%{transform:rotate(0)}30%{transform:rotate(-3deg) translateY(-2px)}65%{transform:rotate(2deg)}}
+@keyframes companion-smile{0%,100%{transform:scale(1)}35%,65%{transform:scale(1.3) translateY(-1px)}}
 @keyframes companion-react{0%,100%{transform:translateY(0) rotate(0)}28%{transform:translateY(-8px) rotate(-2deg)}58%{transform:translateY(0) rotate(1.5deg)}}
 @keyframes react-glimmer{0%{opacity:.2;transform:scale(.7)}45%{opacity:1;transform:scale(1.35)}100%{opacity:.35;transform:scale(1)}}
 @media(max-width:600px){
@@ -92,4 +98,4 @@
  .home-featured-controls{bottom:5px;gap:6px}
  .home-featured-controls button{width:25px;height:25px}
 }
-@media(prefers-reduced-motion:reduce){.home-featured-art.is-reacting{animation:none}}
+@media(prefers-reduced-motion:reduce){.home-featured-art.is-reacting,.home-featured-art.is-reacting .art-head,.home-featured-art.is-reacting .art-mouth{animation:none}}
