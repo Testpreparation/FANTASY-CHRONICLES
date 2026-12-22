@@ -107,11 +107,13 @@ test("level-up requires gold, an experience book and matching element crystal",(
   assert.equal(spendLevelUpResources({gold:250,expBooks:1,elementCrystals:{火:0}},"火",1),null);
 });
 test("quest rewards grant separate currencies and the matching elemental crystal",()=>{
-  const reward=grantQuestRewards(normalizeResources({gold:0,expBooks:0,skillMaterials:0,elementCrystals:{闇:0}}),"闇");
+  const reward=grantQuestRewards(normalizeResources({gold:0,expBooks:0,skillMaterials:0,elementCrystals:{水:0,風:0,闇:0}}),["水","風","闇"]);
   assert.equal(reward.gold,300);
   assert.equal(reward.expBooks,2);
   assert.equal(reward.skillMaterials,1);
   assert.equal(reward.elementCrystals.闇,1);
+  assert.equal(reward.elementCrystals.水,1);
+  assert.equal(reward.elementCrystals.風,1);
   assert.equal(reward.elementCrystals.火,3);
 });
 test("old saves without resource inventory receive safe defaults",()=>{

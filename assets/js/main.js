@@ -415,7 +415,7 @@ function finishBattle(message,result=""){
 }
 function battleResultDialog(result){
   if(result==="victory"){
-    showDialog(`<div class="battle-result battle-result-victory"><div class="result-emblem">✦</div><div class="eyebrow">QUEST COMPLETE</div><h2>クエストクリア</h2><p>仲間たちの力で、星降る草原を踏破した。</p><div class="result-rewards"><div><span>✧</span><b>100</b><small>星晶石</small></div><div><span>🪙</span><b>300</b><small>ゴールド</small></div><div><span>📘</span><b>2</b><small>経験の書</small></div><div><span>✦</span><b>1</b><small>スキル素材</small></div><div><span>🌙</span><b>1</b><small>闇の結晶</small></div></div><p class="result-note">冒険の記録を保存しました。</p></div>`);
+    showDialog(`<div class="battle-result battle-result-victory"><div class="result-emblem">✦</div><div class="eyebrow">QUEST COMPLETE</div><h2>クエストクリア</h2><p>仲間たちの力で、星降る草原を踏破した。</p><div class="result-rewards"><div><span>✧</span><b>100</b><small>星晶石</small></div><div><span>🪙</span><b>300</b><small>ゴールド</small></div><div><span>📘</span><b>2</b><small>経験の書</small></div><div><span>✦</span><b>1</b><small>スキル素材</small></div><div><span>💠</span><b>3</b><small>属性結晶</small></div><div><span>✦</span><b>50</b><small>EXP</small></div></div><p class="result-note">冒険の記録を保存しました。</p></div>`);
   }else{
     showDialog(`<div class="battle-result battle-result-defeat"><div class="result-emblem">◇</div><div class="eyebrow">RETREAT</div><h2>一度、態勢を立て直そう</h2><p>仲間たちは力を使い果たした。育成や編成を見直して、再び挑戦しよう。</p><div class="result-rewards result-no-reward"><div><span>♡</span><b>RETRY</b><small>再挑戦できます</small></div></div></div>`);
   }
@@ -429,7 +429,7 @@ function showDefeatPose(){
 function winBattle(){
   finishBattle("勝利！星の光が仲間を包み込む。","victory");
   showVictoryPose();
-  state.wins++;state.gems+=100;state.resources=grantQuestRewards(state.resources,ENEMIES[ENEMIES.length-1].element);state.exp+=50;state.rank=1+Math.floor(state.exp/200);state.cleared=true;persist();
+  state.wins++;state.gems+=100;state.resources=grantQuestRewards(state.resources,ENEMIES.map(enemy=>enemy.element));state.exp+=50;state.rank=1+Math.floor(state.exp/200);state.cleared=true;persist();
   setTimeout(()=>battleResultDialog("victory"),650);
 }
 function loseBattle(){

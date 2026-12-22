@@ -21,6 +21,7 @@ export function spendLevelUpResources(resources,element,level=1){
 export function grantQuestRewards(resources,element){
   const next=normalizeResources(resources);
   next.gold+=300;next.expBooks+=2;next.skillMaterials+=1;
-  if(ELEMENT_MATERIALS.includes(element))next.elementCrystals[element]+=1;
+  const drops=Array.isArray(element)?element:[element];
+  for(const item of new Set(drops))if(ELEMENT_MATERIALS.includes(item))next.elementCrystals[item]+=1;
   return next;
 }
