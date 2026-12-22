@@ -254,7 +254,10 @@ function attack(){
       if(counterEnemy.id==="slime"&&p.hp>0)p.poison={turns:2,damage:Math.max(8,Math.round(p.max*.04))};
       incoming.push({id:p.id,damage,enemyId:counterEnemy.id,bossSkill,poisoned:counterEnemy.id==="slime"&&p.hp>0});
     });
-    if(incoming.length&&battle.partyDefenseTurns>0)battle.partyDefenseTurns--;
+    if(incoming.length&&battle.partyDefenseTurns>0){
+      battle.partyDefenseTurns--;
+      if(battle.partyDefenseTurns===0)battle.partyDefenseRate=1;
+    }
   }
   battle.turn++;
   if(!battle.enemies.length){
@@ -340,9 +343,8 @@ function useSkill(id){
     renderBattle();
   }
   const skillTargetRemains=Boolean(skillTarget&&battle.enemies.includes(skillTarget));
-  battleBanner(c.skill,"skill");
-  if(c.role==="タンク")battleBanner("PARTY DEFENSE UP","boss");
-  if(c.role==="サポーター")battleBanner("AQUA VEIL · DEFENSE UP","skill");
+  const skillLabel=c.role==="タンク"?`${c.skill} · PARTY DEFENSE UP`:c.role==="サポーター"?`${c.skill} · DEFENSE UP`:c.skill;
+  battleBanner(skillLabel,c.role==="タンク"?"boss":"skill");
   if(skillDamage>0&&skillTargetRemains)battleProjectile(id,"skill");
   else if(skillDamage>0)battleBanner("ENEMY DOWN","skill");
   else {const field=$(".battle-field"),figure=$(`[data-battle-figure="${id}"]`);if(field&&figure){const aura=document.createElement("span");aura.className=`battle-aura element-${c.element}`;aura.setAttribute("aria-hidden","true");figure.appendChild(aura);setTimeout(()=>aura.remove(),850);}}

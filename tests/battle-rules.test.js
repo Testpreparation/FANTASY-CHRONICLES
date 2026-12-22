@@ -1,16 +1,72 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getElementMultiplier,getAdvantageElement,calculateElementalDamage,calculateIncomingDamage,selectEnemyTargets,tickPoison} from "../assets/js/battle-rules.js";
-test("elemental triangle gives 25% advantage and 20% disadvantage",()=>{assert.equal(getElementMultiplier("火","風"),1.25);assert.equal(getElementMultiplier("風","水"),1.25);assert.equal(getElementMultiplier("水","火"),1.25);assert.equal(getElementMultiplier("風","火"),.8);assert.equal(getElementMultiplier("火","火"),1);});
-test("light and dark counter one another",()=>{assert.equal(getElementMultiplier("光","闇"),1.25);assert.equal(getElementMultiplier("闇","光"),1.25);assert.equal(getAdvantageElement("闇"),"光");assert.equal(getAdvantageElement("光"),"闇");});
-test("elemental damage rounds and never falls below one",()=>{assert.equal(calculateElementalDamage(100,"火","風"),125);assert.equal(calculateElementalDamage(100,"風","火"),80);assert.equal(calculateElementalDamage(0,"火","風"),1);});
-test("defense and party guard reduce incoming damage",()=>{assert.equal(calculateIncomingDamage(100,100,1,1),88);assert.equal(calculateIncomingDamage(100,100,1,.65),57);assert.equal(calculateIncomingDamage(100,100,1.65,1),153);assert.equal(calculateIncomingDamage(10,999,1,.65),1);});
-test("slime singles out one target and wolf attacks two",()=>{const party=[0,1,2,3,4];assert.deepEqual(selectEnemyTargets("slime",party,0),[0]);assert.deepEqual(selectEnemyTargets("wolf",party,1),[0,1]);assert.deepEqual(selectEnemyTargets("wolf",party,3),[1,2]);});
-test("guardian earthquake targets all living party members",()=>{assert.deepEqual(selectEnemyTargets("guardian",[0,2,4],1,true),[0,2,4]);assert.deepEqual(selectEnemyTargets("guardian",[0,2,4],3,false),[2,4]);});
-test("poison ticks for two turns then expires",()=>{const a=tickPoison({hp:1000,poison:{turns:2,damage:40}});assert.deepEqual(a,{hp:960,poison:{turns:1,damage:40},damage:40});assert.deepEqual(tickPoison({hp:a.hp,poison:a.poison}),{hp:920,poison:null,damage:40});});
-test("poison does not damage defeated units and clamps at zero",()=>{assert.deepEqual(tickPoison({hp:0,poison:{turns:2,damage:40}}),{hp:0,poison:null,damage:0});assert.deepEqual(tickPoison({hp:12,poison:{turns:2,damage:40}}),{hp:0,poison:{turns:1,damage:40},damage:12});});
-
 import {CHARACTERS,ENEMIES} from "../assets/js/data.js";
+import {
+  getElementMultiplier,
+  getAdvantageElement,
+  calculateElementalDamage,
+  calculateIncomingDamage,
+  selectEnemyTargets,
+  tickPoison
+} from "../assets/js/battle-rules.js";
+
+test("elemental triangle gives 25% advantage and 20% disadvantage",()=>{
+  assert.equal(getElementMultiplier("火","風"),1.25);
+  assert.equal(getElementMultiplier("風","水"),1.25);
+  assert.equal(getElementMultiplier("水","火"),1.25);
+  assert.equal(getElementMultiplier("風","火"),.8);
+  assert.equal(getElementMultiplier("火","火"),1);
+});
+test("light and dark counter one another",()=>{
+  assert.equal(getElementMultiplier("光","闇"),1.25);
+  assert.equal(getElementMultiplier("闇","光"),1.25);
+  assert.equal(getAdvantageElement("闇"),"光");
+  assert.equal(getAdvantageElement("光"),"闇");
+});
+test("elemental damage rounds and never falls below one",()=>{
+  assert.equal(calculateElementalDamage(100,"火","風"),125);
+  assert.equal(calculateElementalDamage(100,"風","火"),80);
+  assert.equal(calculateElementalDamage(0,"火","風"),1);
+});
+test("defense and party guard reduce incoming damage",()=>{
+  assert.equal(calculateIncomingDamage(100,100,1,1),88);
+  assert.equal(calculateIncomingDamage(100,100,1,.65),57);
+  assert.equal(calculateIncomingDamage(100,100,1.65,1),153);
+  assert.equal(calculateIncomingDamage(10,999,1,.65),1);
+});
+test("slime singles out one target and wolf attacks two",()=>{
+  const party=[0,1,2,3,4];
+  assert.deepEqual(selectEnemyTargets("slime",party,0),[0]);
+  assert.deepEqual(selectEnemyTargets("wolf",party,1),[0,1]);
+  assert.deepEqual(selectEnemyTargets("wolf",party,3),[1,2]);
+  assert.deepEqual(selectEnemyTargets("wolf",[],3),[]);
+});
+test("guardian earthquake targets all living party members",()=>{
+  assert.deepEqual(selectEnemyTargets("guardian",[0,2,4],1,true),[0,2,4]);
+  assert.deepEqual(selectEnemyTargets("guardian",[0,2,4],3,false),[2,4]);
+});
+test("poison ticks for two turns then expires",()=>{
+  const first=tickPoison({hp:1000,poison:{turns:2,damage:40}});
+  assert.deepEqual(first,{hp:960,poison:{turns:1,damage:40},damage:40});
+  assert.deepEqual(tickPoison({hp:first.hp,poison:first.poison}),{hp:920,poison:null,damage:40});
+});
+test("poison does not damage defeated units and clamps at zero",()=>{
+  assert.deepEqual(tickPoison({hp:0,poison:{turns:2,damage:40}}),{hp:0,poison:null,damage:0});
+  assert.deepEqual(tickPoison({hp:12,poison:{turns:2,damage:40}}),{hp:0,poison:{turns:1,damage:40},damage:12});
+  assert.deepEqual(tickPoison({hp:100}),{hp:100,poison:null,damage:0});
+});
+test("all character and enemy identifiers are unique",()=>{
+  assert.equal(new Set(CHARACTERS.map(c=>c.id)).size,CHARACTERS.length);
+  assert.equal(new Set(ENEMIES.map(e=>e.id)).size,ENEMIES.length);
+  assert.ok(CHARACTERS.every(c=>c.id&&c.name&&c.element&&c.role));
+  assert.ok(ENEMIES.every(e=>e.id&&e.name&&e.element&&e.hp>0&&e.atk>0));
+});
+test("starter party remains five unique, defined characters",()=>{
+  const starter=["luna","kael","sylph","mira","noct"];
+  assert.equal(starter.length,5);
+  assert.equal(new Set(starter).size,5);
+  assert.ok(starter.every(id=>CHARACTERS.some(c=>c.id===id)));
+});
 test("each encounter survives more than two full opening-party attacks",()=>{
   const party=["luna","kael","sylph","mira","noct"].map(id=>CHARACTERS.find(c=>c.id===id));
   for(const enemy of ENEMIES){
