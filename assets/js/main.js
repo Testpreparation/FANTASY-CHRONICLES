@@ -264,8 +264,9 @@ function attack(){
   }else{
     renderBattle();
   }
-  attacked.forEach(id=>{battlePulse($(`[data-skill="${id}"]`),"is-attacking");battlePulse($(`[data-battle-figure="${id}"]`),"is-attacking");battleProjectile(id);});
-  if(battle.enemies.length&&totalDamage>0){
+  const targetRemains=Boolean(target&&battle.enemies.includes(target));
+  attacked.forEach(id=>{battlePulse($(`[data-skill="${id}"]`),"is-attacking");battlePulse($(`[data-battle-figure="${id}"]`),"is-attacking");if(targetRemains)battleProjectile(id);});
+  if(targetRemains&&totalDamage>0){
     const enemy=$(".enemy-visual");
     if(enemy){battlePulse(enemy,"is-hit");battleFloat(enemy,"-"+totalDamage);if(weaknessHits)battleFloat(enemy,"WEAK ×"+weaknessHits,"critical");if(resistedHits)battleFloat(enemy,"RESIST ×"+resistedHits,"received");}
   }else if(totalDamage>0){
@@ -300,6 +301,7 @@ function useSkill(id){
   const healed=[];
   const cleansed=[];
   let skillDamage=0;
+  let skillTarget=null;
   if(c.role==="ヒーラー"){
     battle.party.forEach(x=>{
       const before=x.hp;
@@ -324,8 +326,9 @@ function useSkill(id){
     battle.partyDefenseTurns=Math.max(battle.partyDefenseTurns,2);
     battle.partyDefenseRate=Math.min(battle.partyDefenseRate||1,.78);
   }else if(battle.enemies[0]){
-    skillDamage=calculateElementalDamage(c.atk*2.8,c.element,battle.enemies[0].element);
-    battle.enemies[0].hp-=skillDamage;
+    skillTarget=battle.enemies[0];
+    skillDamage=calculateElementalDamage(c.atk*2.8,c.element,skillTarget.element);
+    skillTarget.hp-=skillDamage;
   }
   $("#battle-message").textContent=`${c.name}の「${c.skill}」！`;
   battle.enemies=battle.enemies.filter(e=>e.hp>0);
@@ -336,10 +339,12 @@ function useSkill(id){
   }else{
     renderBattle();
   }
+  const skillTargetRemains=Boolean(skillTarget&&battle.enemies.includes(skillTarget));
   battleBanner(c.skill,"skill");
   if(c.role==="タンク")battleBanner("PARTY DEFENSE UP","boss");
   if(c.role==="サポーター")battleBanner("AQUA VEIL · DEFENSE UP","skill");
-  if(skillDamage>0)battleProjectile(id,"skill");
+  if(skillDamage>0&&skillTargetRemains)battleProjectile(id,"skill");
+  else if(skillDamage>0)battleBanner("ENEMY DOWN","skill");
   else {const field=$(".battle-field"),figure=$(`[data-battle-figure="${id}"]`);if(field&&figure){const aura=document.createElement("span");aura.className=`battle-aura element-${c.element}`;aura.setAttribute("aria-hidden","true");figure.appendChild(aura);setTimeout(()=>aura.remove(),850);}}
   battlePulse($(`[data-skill="${id}"]`),"is-skill");battlePulse($(`[data-battle-figure="${id}"]`),"is-skill");
   healed.forEach(item=>{
@@ -352,9 +357,9 @@ function useSkill(id){
     const figure=$(`[data-battle-figure="${id}"]`);
     if(figure)battleFloat(figure,"CLEANSE","healing");
   });
-  if(skillDamage>0){
+  if(skillDamage>0&&skillTargetRemains){
     const enemy=$(".enemy-visual");
-    if(enemy){battlePulse(enemy,"is-hit");battleFloat(enemy,"-"+skillDamage,"critical");if(getElementMultiplier(c.element,battle.enemies[0]?.element)>1)battleFloat(enemy,"WEAKNESS!","critical");}
+    if(enemy){battlePulse(enemy,"is-hit");battleFloat(enemy,"-"+skillDamage,"critical");if(getElementMultiplier(c.element,skillTarget.element)>1)battleFloat(enemy,"WEAKNESS!","critical");}
   }
 }
 function startAuto(){stopAuto();if(auto)autoTimer=setInterval(attack,1800);}
