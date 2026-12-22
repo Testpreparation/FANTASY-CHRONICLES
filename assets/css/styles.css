@@ -539,6 +539,6 @@
 @media(prefers-reduced-motion:reduce){.battle-skill-cutin:before,.battle-skill-cutin .cutin-art,.battle-skill-cutin .cutin-copy{animation:none!important}}
 
 .enemy-status.boss-phase{background:#f5e4c8;color:#81552a;border:1px solid #d7b77e;letter-spacing:.05em}
-.enemy-guardian.is-enraged .enemy-visual{filter:drop-shadow(0 0 10px #e7a45b);animation:guardian-enrage 1.25s ease-in-out infinite alternate}
+.enemy-guardian .enemy-visual.is-enraged{filter:drop-shadow(0 0 10px #e7a45b);animation:guardian-enrage 1.25s ease-in-out infinite alternate}
 @keyframes guardian-enrage{from{filter:drop-shadow(0 0 4px #d99a58)}to{filter:drop-shadow(0 0 15px #efb45f) brightness(1.12)}}
-@media(prefers-reduced-motion:reduce){.enemy-guardian.is-enraged .enemy-visual{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.enemy-guardian .enemy-visual.is-enraged{animation:none!important}}

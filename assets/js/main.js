@@ -159,7 +159,14 @@ function nextWave(){
   if(battle.wave===2){const boss=$(".enemy-guardian .enemy-visual");if(boss)battlePulse(boss,"is-boss-entry");battleBanner("BOSS APPROACHING","boss");}
   else battleBanner("WAVE "+(battle.wave+1)+" · ENEMY APPROACH","enemy-attack");
 }
-function updateBossPhase(enemy){\n  if(enemy.id!=="guardian")return false;\n  const phase=getBossPhase(enemy.hp,enemy.max);\n  if(phase===enemy.phase)return false;\n  enemy.phase=phase;enemy.enraged=phase===2;\n  battleBanner("GUARDIAN · PHASE "+phase,phase===2?"boss":"skill");\n  return true;\n}\nfunction renderBattle(){
+function updateBossPhase(enemy){
+  if(enemy.id!=="guardian")return false;
+  const phase=getBossPhase(enemy.hp,enemy.max);
+  if(phase===enemy.phase)return false;
+  enemy.phase=phase;enemy.enraged=phase===2;
+  battleBanner("GUARDIAN · PHASE "+phase,phase===2?"boss":"skill");
+  return true;
+}\nfunction renderBattle(){
   if(!battle)return;
   $("#enemy-line").innerHTML=battle.enemies.map((e,index)=>{
     const status=e.id==="guardian"?`<small class="enemy-status boss-phase">PHASE ${e.phase||1}${e.enraged?" · ENRAGED":""}</small>`:e.burn&&e.burn.turns?'<small class="enemy-status burn">BURN</small>':e.stunTurns?'<small class="enemy-status stun">STUN</small>':"";
