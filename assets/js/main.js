@@ -5,6 +5,7 @@ let state=loadGame();
 let battle=null;
 let auto=true;
 let autoTimer=null;
+let featuredIndex=0;
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
 const character=id=>CHARACTERS.find(c=>c.id===id);
@@ -17,10 +18,23 @@ function renderStatus(){
 }
 function portrait(c,size=""){return `<div class="portrait ${c.tone||""} ${size}" data-character-art="${c.id}">${renderCharacterArt(c)}</div>`;}
 function renderHome(){
-  const featured=character(state.party[0]||"luna");
-  $("#home-featured-character").innerHTML=featured?renderCharacterArt(featured):"";
-  $("#home-party").innerHTML=state.party.map(id=>character(id)).filter(Boolean).map(c=>`<div class="party-card">${portrait(c)}<b>${c.name}</b><small>★ ${c.rarity} · ${c.role}</small></div>`).join("");
+  const party=state.party.map(character).filter(Boolean);
+  if(featuredIndex>=party.length)featuredIndex=0;
+  const featured=party[featuredIndex]||character("luna");
+  $("#home-featured-character").innerHTML=featured?`<div class="home-featured-art" data-home-react>${renderCharacterArt(featured)}</div><div class="home-featured-caption"><b>${featured.name}</b><small>${featured.title}</small></div><div class="home-featured-controls"><button type="button" data-home-character="prev" aria-label="前のキャラクター">‹</button><span>${party.length?featuredIndex+1:1} / ${Math.max(party.length,1)}</span><button type="button" data-home-character="next" aria-label="次のキャラクター">›</button></div>`:"";
+  $("#home-party").innerHTML=party.map(c=>`<div class="party-card">${portrait(c)}<b>${c.name}</b><small>★ ${c.rarity} · ${c.role}</small></div>`).join("");
 }
+$("#home-featured-character").addEventListener("click",e=>{
+  const control=e.target.closest("[data-home-character]");
+  if(control){
+    const length=state.party.length||1;
+    featuredIndex=(featuredIndex+(control.dataset.homeCharacter==="next"?1:-1)+length)%length;
+    renderHome();
+    return;
+  }
+  const art=e.target.closest("[data-home-react]");
+  if(art){art.classList.remove("is-reacting");void art.offsetWidth;art.classList.add("is-reacting");}
+});
 function renderCharacters(){
   $("#character-grid").innerHTML=owned().map(c=>`<article class="character-card">${portrait(c)}<div class="rarity">${"★".repeat(c.rarity)}${"☆".repeat(3-c.rarity)}</div><h3>${c.name}</h3><p>${c.title} · ${c.role}</p><small class="party-state">${state.party.includes(c.id)?"編成中":"待機中"}</small><button class="secondary-button" data-character="${c.id}">詳細を見る</button></article>`).join("");
 }
