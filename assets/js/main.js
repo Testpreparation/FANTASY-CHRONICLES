@@ -243,7 +243,7 @@ function attack(){
   }
   if(newlyEnraged.length){
     const enemy=$(".enemy-visual");
-    if(enemy)battlePulse(enemy,"is-enraged");
+    if(enemy)battlePulse(enemy,"is-enrage-flash");
     battleBanner(newlyEnraged[0]==="guardian"?"GUARDIAN · AWAKENED":"ENEMY · ENRAGED","boss");
   }
   if(incoming.length){
