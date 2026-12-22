@@ -511,3 +511,11 @@
 @keyframes party-impact{0%,100%{transform:translateX(0);filter:brightness(1)}25%{transform:translateX(-7px);filter:brightness(1.8)}55%{transform:translateX(4px);filter:brightness(1.25)}}
 @keyframes party-lunge{0%,100%{transform:translateX(0) scale(1)}35%{transform:translateX(13px) scale(1.04)}72%{transform:translateX(-3px) scale(.99)}}
 @media(prefers-reduced-motion:reduce){.enemy-visual.is-telegraph:before,.battle-figure.is-hit .battle-figure-art,.battle-figure.is-attacking .battle-figure-art{animation:none!important}}
+
+/* Role-based depth in the battle formation. */
+.battle-figure.lane-front{height:92%;z-index:5;transform:translateY(8px) scale(1.04)}
+.battle-figure.lane-middle{height:80%;z-index:4;transform:translateY(-2px) scale(.96)}
+.battle-figure.lane-rear{height:68%;z-index:3;transform:translateY(-12px) scale(.88)}
+.battle-figure.lane-front .battle-figure-name{background:#fff1d8}
+.battle-figure.lane-rear .battle-figure-name{background:#edf5f8}
+@media(max-width:600px){.battle-figure.lane-front{height:91%}.battle-figure.lane-middle{height:79%}.battle-figure.lane-rear{height:67%}}
