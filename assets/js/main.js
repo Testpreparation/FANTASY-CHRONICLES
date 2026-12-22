@@ -147,7 +147,7 @@ function nextWave(){
   ];
   battle.enemies=formations[battle.wave].map((slot,index)=>{
     const base=ENEMIES.find(e=>e.id===slot.id),hp=Math.round(base.hp*slot.scale);
-    return Object.assign({},base,{hp,max:hp,instance:String(battle.wave)+"-"+index,entering:true,burn:null,stunTurns:0});
+    return Object.assign({},base,{hp,max:hp,instance:String(battle.wave)+"-"+index,entering:true,burn:null,stunTurns:0,phase:1,enraged:false});
   });
   battle.rewardElements.push(...battle.enemies.map(enemy=>enemy.element).filter(Boolean));
   battle.transitioning=false; battle.enemyWindup=null; battle.nextEnemyAt=Date.now()+2500/battleSpeed;
@@ -284,7 +284,8 @@ function attack(){
       p.gauge=Math.min(100,p.gauge+18);target.hp=Math.max(0,target.hp-damage);
       const figure=$('[data-battle-figure="'+p.id+'"]'),unit=$('[data-skill="'+p.id+'"]');
       battleProjectile(p.id,"attack",target.instance);
-      partyAttackEffects.push({id:p.id,instance:target.instance,damage,weak:getElementMultiplier(c.element,target.element)>1});\n      updateBossPhase(target);
+      partyAttackEffects.push({id:p.id,instance:target.instance,damage,weak:getElementMultiplier(c.element,target.element)>1});
+      updateBossPhase(target);
       changed=true;
       if(target.hp<=0){battle.enemies=battle.enemies.filter(e=>e.hp>0);battleBanner(target.name+" · DEFEATED","skill");}
     }
@@ -347,11 +348,13 @@ function attack(){
         active.stunTurns--;battleFloat($('[data-enemy-instance="'+active.instance+'"] .enemy-visual'),"STUN","critical");
         battle.nextEnemyAt=now+1400/battleSpeed;
       }else{
-        const bossSkill=active.id==="guardian"&&battle.turn%3===2;
+        const pattern=getEnemyAttackPattern(active.id,battle.turn,active.hp/active.max);
+        active.phase=pattern.phase;
+        active.enraged=pattern.phase===2;
         renderBattle();
-        enemyTelegraph(active.id,bossSkill,active.instance);
-        battleBanner(bossSkill?"GUARDIAN · STARFALL":"ENEMY · ATTACK",bossSkill?"boss":"enemy-attack");
-        battle.enemyWindup={instance:active.instance,bossSkill,resolvesAt:now+520/battleSpeed};
+        enemyTelegraph(active.id,pattern.bossSkill,active.instance);
+        battleBanner(pattern.name,pattern.bossSkill?"boss":"enemy-attack");
+        battle.enemyWindup={instance:active.instance,pattern,resolvesAt:now+(pattern.bossSkill?760:520)/battleSpeed};
       }
       if(active.stunTurns>0)renderBattle();
     }
@@ -409,7 +412,8 @@ function useSkill(id){
   }else if(battle.enemies[0]){
     skillTarget=battle.enemies[0];
     skillDamage=calculateElementalDamage(c.atk*(2.8+.35*(skillLevel-1)),c.element,skillTarget.element);
-    skillTarget.hp-=skillDamage;\n    updateBossPhase(skillTarget);
+    skillTarget.hp-=skillDamage;
+    updateBossPhase(skillTarget);
   }
   $("#battle-message").textContent=`${c.name}の「${c.skill}」！`;
   battle.enemies=battle.enemies.filter(e=>e.hp>0);
